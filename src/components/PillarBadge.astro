@@ -1,0 +1,14 @@
+---
+import { PILLARS, type PillarKey } from '../config/site';
+
+interface Props {
+  pillar: PillarKey;
+}
+
+const { pillar } = Astro.props;
+const meta = PILLARS[pillar] ?? PILLARS.homelab;
+---
+
+<span class="ll-badge" style={`--badge-color: ${meta.color}; border-color: ${meta.color}55;`}>
+  {meta.shortLabel}
+</span>

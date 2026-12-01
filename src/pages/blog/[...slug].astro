@@ -1,0 +1,58 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PillarBadge from '../../components/PillarBadge.astro';
+import Giscus from '../../components/Giscus.astro';
+import { SITE } from '../../config/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BaseLayout
+  title={`${post.data.title} — ${SITE.name}`}
+  description={post.data.description || SITE.description}
+>
+  <article class="container prose">
+    <header class="post-header">
+      <div class="card-meta" style="margin-bottom: 0.75rem;">
+        <PillarBadge pillar={post.data.pillar} />
+        <time datetime={post.data.pubDate.toISOString()}>
+          {post.data.pubDate.toLocaleDateString('en-IE', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}
+        </time>
+      </div>
+      <h1>{post.data.title}</h1>
+      {post.data.description && (
+        <p style="color: var(--ll-text-muted); font-size: 1.1rem; margin: 0.5rem 0 0;">
+          {post.data.description}
+        </p>
+      )}
+    </header>
+
+    <div class="post-body">
+      <Content />
+    </div>
+
+    {post.data.tags.length > 0 && (
+      <div class="tag-list">
+        {post.data.tags.map((tag) => (
+          <span class="tag-pill">#{tag}</span>
+        ))}
+      </div>
+    )}
+
+    <Giscus />
+  </article>
+</BaseLayout>

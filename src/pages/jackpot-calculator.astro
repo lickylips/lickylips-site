@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PillarBadge from '../components/PillarBadge.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title={`Bingo Jackpot Calculator — ${SITE.name}`}
+  description="Weekly progressive bingo jackpot and call-count increment tracker."
+>
+  <article class="container prose section">
+    <div class="card-meta" style="margin-bottom: 0.75rem;">
+      <PillarBadge pillar="community" />
+      <span>Interactive Micro-App</span>
+    </div>
+    <h1>Bingo Jackpot Calculator</h1>
+    <p style="color: var(--ll-text-muted);">
+      Starts at <strong>&euro;200</strong> in <strong>40 calls</strong>, adding
+      <strong>+&euro;50</strong> and <strong>+1 call</strong> each week until won. Enter the date
+      the jackpot was last won to see every week's jackpot and call limit up to today.
+    </p>
+
+    <div class="card" style="margin: 1.75rem 0;">
+      <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: flex-end;">
+        <div style="flex: 1; min-width: 200px;">
+          <label
+            for="lastWonDate"
+            style="display: block; font-family: var(--ll-font-mono); font-size: 0.8rem; margin-bottom: 0.35rem; color: var(--ll-text-muted);"
+          >
+            LAST JACKPOT WON DATE
+          </label>
+          <input
+            type="date"
+            id="lastWonDate"
+            style="width: 100%; padding: 0.6rem 0.75rem; border-radius: var(--ll-radius-sm); border: 1px solid var(--ll-border); background: var(--ll-bg); color: var(--ll-text); font-family: var(--ll-font-mono); font-size: 0.95rem;"
+          />
+        </div>
+        <button type="button" id="calcBtn" class="btn btn-primary">Calculate</button>
+      </div>
+    </div>
+
+    <div id="summary" style="display: none; margin-bottom: 1.25rem;"></div>
+    <div id="results"></div>
+  </article>
+
+  <script is:inline>
+    const input = document.getElementById('lastWonDate');
+    const btn = document.getElementById('calcBtn');
+    const summaryEl = document.getElementById('summary');
+    const resultsEl = document.getElementById('results');
+
+    // Default to 4 weeks ago so it works immediately on load
+    const defaultDate = new Date();
+    defaultDate.setDate(defaultDate.getDate() - 28);
+    input.value = defaultDate.toISOString().split('T')[0];
+
+    function calculateJackpot() {
+      if (!input.value) return;
+      const lastWonDate = new Date(input.value + 'T00:00:00');
+      const today = new Date();
+      const diffMs = today - lastWonDate;
+      const weeksSinceWin = Math.ceil(diffMs / (7 * 24 * 60 * 60 * 1000));
+
+      if (weeksSinceWin < 1) {
+        summaryEl.style.display = 'none';
+        resultsEl.innerHTML = '<p>Please choose a date in the past.</p>';
+        return;
+      }
+
+      let jackpot = 200;
+      let calls = 40;
+      let rows = '';
+      let latestJackpot = jackpot;
+      let latestCalls = calls;
+      let latestDate = '';
+
+      for (let i = 1; i <= weeksSinceWin; i++) {
+        const currentDate = new Date(lastWonDate);
+        currentDate.setDate(lastWonDate.getDate() + i * 7);
+        const formattedDate = currentDate.toLocaleDateString('en-GB', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        });
+
+        rows += `<tr>
+          <td>Week ${i}</td>
+          <td><code>${formattedDate}</code></td>
+          <td><strong>&euro;${jackpot}</strong></td>
+          <td>${calls} calls</td>
+        </tr>`;
+
+        latestJackpot = jackpot;
+        latestCalls = calls;
+        latestDate = formattedDate;
+
+        jackpot += 50;
+        calls += 1;
+      }
+
+      summaryEl.style.display = 'block';
+      summaryEl.innerHTML = `<div class="card" style="border-left: 4px solid var(--ll-amber);">
+        <div class="card-meta">CURRENT WEEK (WEEK ${weeksSinceWin} &middot; ${latestDate})</div>
+        <div style="font-family: var(--ll-font-display); font-size: 1.65rem; font-weight: 700;">
+          &euro;${latestJackpot} &mdash; ${latestCalls} calls
+        </div>
+      </div>`;
+
+      resultsEl.innerHTML = `<div class="post-body">
+        <table>
+          <thead>
+            <tr><th>Week</th><th>Date</th><th>Jackpot</th><th>Calls</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    }
+
+    btn.addEventListener('click', calculateJackpot);
+    input.addEventListener('change', calculateJackpot);
+    calculateJackpot();
+  </script>
+</BaseLayout>

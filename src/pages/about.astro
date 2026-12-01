@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout title={`About — ${SITE.name}`} description="About Seán O'Brien and the lickylips workshop.">
+  <article class="container prose section">
+    <h1>About the Workshop</h1>
+    <p>
+      Welcome to <strong>lickylips</strong> — a hands-on personal workshop where I build homelab
+      systems, revive retro gaming hardware, fly RC model aircraft at Fingal MFC, and
+      <strong>learn in public</strong>.
+    </p>
+    <p>
+      The philosophy here is simple: don't wait for something to be polished or finished before
+      sharing it. Show your workings, include the broken SD cards and windy landings alongside the
+      wins, and hopefully save someone else an afternoon of head-scratching.
+    </p>
+
+    <h2>How This Site Is Built</h2>
+    <ul>
+      <li><strong>Generator:</strong> Astro (Markdown Content Collections written in Obsidian)</li>
+      <li><strong>Hosting:</strong> Cloudflare Pages (global CDN, zero servers to patch)</li>
+      <li><strong>Comments:</strong> Giscus (powered by GitHub Discussions)</li>
+      <li><strong>Design System:</strong> Warm Retro Workshop (Carbon Slate, Bench Amber &amp; Workshop Teal)</li>
+    </ul>
+
+    <h2>Elsewhere</h2>
+    <ul>
+      <li><a href={SITE.youtube} target="_blank" rel="noopener">YouTube — @lickylips</a></li>
+      <li><a href={SITE.github} target="_blank" rel="noopener">GitHub — github.com/lickylips</a></li>
+      <li><a href="/rss.xml">RSS Feed</a></li>
+    </ul>
+  </article>
+</BaseLayout>

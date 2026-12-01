@@ -1,0 +1,47 @@
+---
+import { SITE } from '../config/site';
+
+const { repo, repoId, category, categoryId } = SITE.giscus;
+const isConfigured = Boolean(repoId && categoryId);
+---
+
+<section class="comments-section" aria-label="Comments">
+  <h2>Comments</h2>
+  {isConfigured ? (
+    <div id="giscus-container">
+      <script
+        is:inline
+        src="https://giscus.app/client.js"
+        data-repo={repo}
+        data-repo-id={repoId}
+        data-category={category}
+        data-category-id={categoryId}
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="preferred_color_scheme"
+        data-lang="en"
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async
+      ></script>
+    </div>
+  ) : (
+    <div class="comments-placeholder">
+      <strong>Comments powered by Giscus (GitHub Discussions)</strong> — ready to activate once
+      Discussions are enabled on <code>{repo}</code> and <code>repoId</code> / <code>categoryId</code>
+      are added to <code>src/config/site.ts</code>.
+    </div>
+  )}
+</section>
+
+<script is:inline>
+  window.addEventListener('ll-theme-change', (e) => {
+    const iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    const theme = e.detail === 'dark' ? 'dark_dimmed' : 'light';
+    iframe.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
+  });
+</script>

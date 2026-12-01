@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 110" width="460" height="110" role="img" aria-label="lickylips horizontal logo light">
+  <title>lickylips Horizontal Logo (Light Background)</title>
+  <!-- Badge -->
+  <g transform="translate(8, 7) scale(0.6)">
+    <path d="M 28 10 L 132 10 L 150 28 L 150 132 L 132 150 L 28 150 L 10 132 L 10 28 Z" fill="#13161B" stroke="#C2610C" stroke-width="6"/>
+    <path d="M 34 20 L 126 20 L 140 34 L 140 126 L 126 140 L 34 140 L 20 126 L 20 34 Z" fill="#1C2128" stroke="#2D3540" stroke-width="2"/>
+    <circle cx="34" cy="34" r="3.5" fill="#14B8A6"/>
+    <circle cx="126" cy="34" r="3.5" fill="#14B8A6"/>
+    <circle cx="34" cy="126" r="3.5" fill="#14B8A6"/>
+    <circle cx="126" cy="126" r="3.5" fill="#14B8A6"/>
+    <path d="M 44 46 L 62 46 L 62 96 L 86 96 L 86 112 L 44 112 Z" fill="#F59E0B"/>
+    <path d="M 74 46 L 92 46 L 92 84 L 116 84 L 116 100 L 74 100 Z" fill="#F3F1EC"/>
+    <rect x="94" y="106" width="22" height="6" rx="2" fill="#14B8A6"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="122" y="64" font-family="'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif" font-size="54" font-weight="700" letter-spacing="-1.5" fill="#1A1E24">licky<tspan fill="#C2610C">lips</tspan></text>
+  <!-- Sub-tag -->
+  <text x="125" y="88" font-family="'JetBrains Mono', monospace" font-size="12.5" font-weight="600" letter-spacing="2.4" fill="#0F766E">WORKSHOP // LAB // LEARN IN PUBLIC</text>
+</svg>

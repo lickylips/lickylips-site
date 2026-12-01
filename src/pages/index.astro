@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PillarBadge from '../components/PillarBadge.astro';
+import { PILLARS, SITE, type PillarKey } from '../config/site';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const recentPosts = posts.slice(0, 6);
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-kicker">WORKSHOP // LAB — LEARNING IN PUBLIC</div>
+      <h1>Show your workings. Build cool stuff.</h1>
+      <p>
+        Welcome to the <strong>lickylips</strong> workshop. I'm Seán — tinkering with homelabs,
+        reviving retro gaming hardware, flying RC model aircraft, and building small useful web
+        apps straight from the shed.
+      </p>
+      <div class="hero-actions">
+        <a href="/blog/" class="btn btn-primary">Read the Build Logs</a>
+        <a href="/apps/" class="btn btn-secondary">Explore Micro-Apps</a>
+        <a href={SITE.youtube} target="_blank" rel="noopener" class="btn btn-secondary">
+          YouTube @lickylips
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Latest from the Shed</h2>
+        <a href="/blog/">All {posts.length} posts &rarr;</a>
+      </div>
+      <div class="card-grid">
+        {recentPosts.map((post) => (
+          <article class="card">
+            <div class="card-meta">
+              <PillarBadge pillar={post.data.pillar} />
+              <time datetime={post.data.pubDate.toISOString()}>
+                {post.data.pubDate.toLocaleDateString('en-IE', {
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                })}
+              </time>
+            </div>
+            <h3 class="card-title">
+              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+            </h3>
+            {post.data.description && <p class="card-excerpt">{post.data.description}</p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Workshop Pillars</h2>
+      </div>
+      <div class="card-grid">
+        {(Object.keys(PILLARS) as PillarKey[]).map((key) => {
+          const p = PILLARS[key];
+          return (
+            <div class="card" style={`border-top: 3px solid ${p.color};`}>
+              <PillarBadge pillar={key} />
+              <h3 class="card-title">{p.label}</h3>
+              <p class="card-excerpt">{p.description}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

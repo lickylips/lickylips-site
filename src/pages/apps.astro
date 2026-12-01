@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PillarBadge from '../components/PillarBadge.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout title={`Apps — ${SITE.name}`} description="Small interactive web apps and utilities built in the workshop.">
+  <div class="container section">
+    <div class="section-header">
+      <h1>Workshop Micro-Apps</h1>
+    </div>
+    <p style="color: var(--ll-text-muted); max-width: 640px; margin-bottom: 2rem;">
+      Handy single-purpose tools built for community nights, clubs, and everyday tinkering — all
+      running cleanly in your browser.
+    </p>
+
+    <div class="card-grid">
+      <article class="card">
+        <div class="card-meta">
+          <PillarBadge pillar="community" />
+          <span>Interactive JS</span>
+        </div>
+        <h2 class="card-title">
+          <a href="/jackpot-calculator/">Bingo Jackpot Calculator</a>
+        </h2>
+        <p class="card-excerpt">
+          Weekly progressive jackpot increment tracker for bingo nights.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-meta">
+          <PillarBadge pillar="community" />
+          <span>External App</span>
+        </div>
+        <h2 class="card-title">
+          <a
+            href="https://musicbingogenerator-iy6cjv7auir3pbounn8v6k.streamlit.app/"
+            target="_blank"
+            rel="noopener"
+          >
+            Music Bingo Generator &nearr;
+          </a>
+        </h2>
+        <p class="card-excerpt">
+          Generate printable 2-up A4 PDF music bingo cards from YouTube Music or M3U playlists.
+        </p>
+      </article>
+    </div>
+  </div>
+</BaseLayout>

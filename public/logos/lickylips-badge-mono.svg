@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="lickylips monochrome badge">
+  <title>lickylips Monochrome Workshop Badge</title>
+  <path d="M 28 10 L 132 10 L 150 28 L 150 132 L 132 150 L 28 150 L 10 132 L 10 28 Z" fill="none" stroke="currentColor" stroke-width="7"/>
+  <circle cx="34" cy="34" r="3.5" fill="currentColor"/>
+  <circle cx="126" cy="34" r="3.5" fill="currentColor"/>
+  <circle cx="34" cy="126" r="3.5" fill="currentColor"/>
+  <circle cx="126" cy="126" r="3.5" fill="currentColor"/>
+  <path d="M 44 46 L 62 46 L 62 96 L 86 96 L 86 112 L 44 112 Z" fill="currentColor"/>
+  <path d="M 74 46 L 92 46 L 92 84 L 116 84 L 116 100 L 74 100 Z" fill="currentColor" opacity="0.82"/>
+  <rect x="94" y="106" width="22" height="6" rx="2" fill="currentColor"/>
+</svg>

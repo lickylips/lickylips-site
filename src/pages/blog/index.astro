@@ -1,0 +1,70 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PillarBadge from '../../components/PillarBadge.astro';
+import { PILLARS, SITE, type PillarKey } from '../../config/site';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout title={`Blog — ${SITE.name}`} description="Build logs, homelab notes, and learning in public.">
+  <div class="container section">
+    <div class="section-header">
+      <h1>Build Logs &amp; Articles</h1>
+      <span class="card-meta">{posts.length} published</span>
+    </div>
+
+    <div class="tag-list" style="margin-top: 0; margin-bottom: 1.5rem;" id="pillar-filters">
+      <button type="button" class="theme-toggle" data-filter="all" style="border-color: var(--ll-amber);">
+        All ({posts.length})
+      </button>
+      {(Object.keys(PILLARS) as PillarKey[]).map((key) => {
+        const count = posts.filter((p) => p.data.pillar === key).length;
+        return (
+          <button type="button" class="theme-toggle" data-filter={key}>
+            {PILLARS[key].shortLabel} ({count})
+          </button>
+        );
+      })}
+    </div>
+
+    <div class="card-grid" id="post-grid">
+      {posts.map((post) => (
+        <article class="card" data-pillar={post.data.pillar}>
+          <div class="card-meta">
+            <PillarBadge pillar={post.data.pillar} />
+            <time datetime={post.data.pubDate.toISOString()}>
+              {post.data.pubDate.toLocaleDateString('en-IE', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+              })}
+            </time>
+          </div>
+          <h2 class="card-title">
+            <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+          </h2>
+          {post.data.description && <p class="card-excerpt">{post.data.description}</p>}
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <script is:inline>
+    const buttons = document.querySelectorAll('#pillar-filters button');
+    const cards = document.querySelectorAll('#post-grid article');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter');
+        buttons.forEach((b) => (b.style.borderColor = ''));
+        btn.style.borderColor = 'var(--ll-amber)';
+        cards.forEach((card) => {
+          const match = filter === 'all' || card.getAttribute('data-pillar') === filter;
+          card.style.display = match ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="lickylips workshop badge">
+  <title>lickylips Workshop Badge</title>
+  <!-- Outer chamfered hardware/aviation patch -->
+  <path d="M 28 10 L 132 10 L 150 28 L 150 132 L 132 150 L 28 150 L 10 132 L 10 28 Z" fill="#13161B" stroke="#F59E0B" stroke-width="5"/>
+  <!-- Inner dashed workshop stitch / technical border -->
+  <path d="M 34 20 L 126 20 L 140 34 L 140 126 L 126 140 L 34 140 L 20 126 L 20 34 Z" fill="#1C2128" stroke="#2D3540" stroke-width="2"/>
+  <!-- Corner rivets -->
+  <circle cx="34" cy="34" r="3.5" fill="#14B8A6"/>
+  <circle cx="126" cy="34" r="3.5" fill="#14B8A6"/>
+  <circle cx="34" cy="126" r="3.5" fill="#14B8A6"/>
+  <circle cx="126" cy="126" r="3.5" fill="#14B8A6"/>
+  <!-- Bold geometric LL monogram with aviation slash -->
+  <!-- First L (Amber) -->
+  <path d="M 44 46 L 62 46 L 62 96 L 86 96 L 86 112 L 44 112 Z" fill="#F59E0B"/>
+  <!-- Second L (Chalk White, stepped) -->
+  <path d="M 74 46 L 92 46 L 92 84 L 116 84 L 116 100 L 74 100 Z" fill="#F3F1EC"/>
+  <!-- Teal accent bar / lab indicator -->
+  <rect x="94" y="106" width="22" height="6" rx="2" fill="#14B8A6"/>
+</svg>
