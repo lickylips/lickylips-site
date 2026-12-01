@@ -1,7 +1,37 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PillarBadge from '../components/PillarBadge.astro';
-import { SITE } from '../config/site';
+import { SITE, type PillarKey } from '../config/site';
+
+interface AppItem {
+  title: string;
+  description: string;
+  pillar: PillarKey;
+  kind: string;
+  appUrl: string;
+  external?: boolean;
+  postSlug?: string;
+}
+
+const APPS: AppItem[] = [
+  {
+    title: 'Bingo Jackpot Calculator',
+    description: 'Weekly progressive jackpot increment and call-count tracker for bingo nights.',
+    pillar: 'community',
+    kind: 'Interactive JS',
+    appUrl: '/jackpot-calculator/',
+    postSlug: 'jackpot-calculator-2',
+  },
+  {
+    title: 'Music Bingo Generator',
+    description:
+      'Generate printable 2-up A4 PDF music bingo cards from YouTube Music or M3U playlists.',
+    pillar: 'community',
+    kind: 'Streamlit App',
+    appUrl: 'https://musicbingogenerator-iy6cjv7auir3pbounn8v6k.streamlit.app/',
+    external: true,
+  },
+];
 ---
 
 <BaseLayout title={`Apps — ${SITE.name}`} description="Small interactive web apps and utilities built in the workshop.">
@@ -10,42 +40,45 @@ import { SITE } from '../config/site';
       <h1>Workshop Micro-Apps</h1>
     </div>
     <p style="color: var(--ll-text-muted); max-width: 640px; margin-bottom: 2rem;">
-      Handy single-purpose tools built for community nights, clubs, and everyday tinkering — all
-      running cleanly in your browser.
+      Handy single-purpose tools built for community nights, clubs, and everyday tinkering — each
+      paired with the build log showing how it was put together.
     </p>
 
     <div class="card-grid">
-      <article class="card">
-        <div class="card-meta">
-          <PillarBadge pillar="community" />
-          <span>Interactive JS</span>
-        </div>
-        <h2 class="card-title">
-          <a href="/jackpot-calculator/">Bingo Jackpot Calculator</a>
-        </h2>
-        <p class="card-excerpt">
-          Weekly progressive jackpot increment tracker for bingo nights.
-        </p>
-      </article>
-
-      <article class="card">
-        <div class="card-meta">
-          <PillarBadge pillar="community" />
-          <span>External App</span>
-        </div>
-        <h2 class="card-title">
-          <a
-            href="https://musicbingogenerator-iy6cjv7auir3pbounn8v6k.streamlit.app/"
-            target="_blank"
-            rel="noopener"
-          >
-            Music Bingo Generator &nearr;
-          </a>
-        </h2>
-        <p class="card-excerpt">
-          Generate printable 2-up A4 PDF music bingo cards from YouTube Music or M3U playlists.
-        </p>
-      </article>
+      {APPS.map((app) => (
+        <article class="card">
+          <div class="card-meta">
+            <PillarBadge pillar={app.pillar} />
+            <span>{app.kind}</span>
+          </div>
+          <h2 class="card-title">
+            <a
+              href={app.appUrl}
+              target={app.external ? '_blank' : undefined}
+              rel={app.external ? 'noopener' : undefined}
+            >
+              {app.title}{app.external ? ' ↗' : ''}
+            </a>
+          </h2>
+          <p class="card-excerpt" style="flex: 1;">{app.description}</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--ll-border); font-family: var(--ll-font-mono); font-size: 0.82rem;">
+            <a
+              href={app.appUrl}
+              target={app.external ? '_blank' : undefined}
+              rel={app.external ? 'noopener' : undefined}
+              style="font-weight: 600;"
+            >
+              Open App{app.external ? ' ↗' : ' →'}
+            </a>
+            <span style="color: var(--ll-border);">|</span>
+            {app.postSlug ? (
+              <a href={`/blog/${app.postSlug}/`}>Read Build Log &rarr;</a>
+            ) : (
+              <span style="color: var(--ll-text-muted);">Build log coming soon</span>
+            )}
+          </div>
+        </article>
+      ))}
     </div>
   </div>
 </BaseLayout>
