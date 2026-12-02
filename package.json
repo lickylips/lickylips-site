@@ -6,7 +6,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "publish": "python3 scripts/publish-from-obsidian.py",
+    "publish:dry": "python3 scripts/publish-from-obsidian.py --dry-run"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.11",
