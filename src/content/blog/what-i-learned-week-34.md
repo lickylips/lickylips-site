@@ -15,7 +15,7 @@ wpSlug: "what-i-learned-week-34"
 
 
 
-<figure class="wp-block-image size-full is-resized"><img loading="lazy" decoding="async" src="https://lickylip.net/wp-content/uploads/2023/09/openproject-logo-centered-color.png" alt="" class="wp-image-56" style="width:200px;height:200px" width="200" height="200"/></figure>
+<figure class="wp-block-image size-full is-resized"><img loading="lazy" decoding="async" src="/images/posts/week-34-openproject.svg" alt="OpenProject logo" style="width:96px;height:96px" width="96" height="96"/></figure>
 
 
 
@@ -43,7 +43,7 @@ wpSlug: "what-i-learned-week-34"
 
 
 
-<figure class="wp-block-image size-full is-resized"><img loading="lazy" decoding="async" src="https://lickylip.net/wp-content/uploads/2023/09/299620161_559887609268220_2251620300367384002_n.png" alt="" class="wp-image-57" style="width:187px;height:187px" width="187" height="187"/></figure>
+<figure class="wp-block-image size-full is-resized"><img loading="lazy" decoding="async" src="/images/posts/week-34-proxmox.svg" alt="Proxmox logo" style="width:96px;height:96px" width="96" height="96"/></figure>
 
 
 
@@ -67,7 +67,7 @@ wpSlug: "what-i-learned-week-34"
 
 
 
-<figure class="wp-block-image size-full is-resized"><img loading="lazy" decoding="async" src="https://lickylip.net/wp-content/uploads/2023/09/home-assistant-icon-flat.png" alt="" class="wp-image-59" style="width:177px;height:177px" width="177" height="177"/></figure>
+<figure class="wp-block-image size-full is-resized"><img loading="lazy" decoding="async" src="/images/posts/week-34-home-assistant.svg" alt="Home Assistant logo" style="width:96px;height:96px" width="96" height="96"/></figure>
 
 
 
@@ -87,7 +87,7 @@ wpSlug: "what-i-learned-week-34"
 
 
 
-<figure class="wp-block-image size-full is-resized"><img loading="lazy" decoding="async" src="https://lickylip.net/wp-content/uploads/2023/09/Google_Apps_Script.svg_.png" alt="" class="wp-image-60" style="width:188px;height:188px" width="188" height="188"/></figure>
+<figure class="wp-block-image size-full is-resized"><img loading="lazy" decoding="async" src="/images/posts/week-34-apps-script.svg" alt="Google Apps Script logo" style="width:96px;height:96px" width="96" height="96"/></figure>
 
 
 

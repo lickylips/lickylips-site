@@ -11,30 +11,12 @@ wpSlug: "botanic-gardens-dublin"
 
 
 
-<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex">
-<figure class="wp-block-image size-large"><img decoding="async" data-id="44" src="https://lickylip.net/wp-content/uploads/2023/08/IMG_2624-EDIT-1024x683.jpg" alt="" class="wp-image-44"/></figure>
-
-
-
-<figure class="wp-block-image size-large"><img decoding="async" data-id="42" src="https://lickylip.net/wp-content/uploads/2023/08/IMG_2636-EDIT-1024x683.jpg" alt="" class="wp-image-42"/></figure>
-
-
-
-<figure class="wp-block-image size-large"><img decoding="async" data-id="45" src="https://lickylip.net/wp-content/uploads/2023/08/IMG_26572-EDIT-1024x683.jpg" alt="" class="wp-image-45"/></figure>
-
-
-
-<figure class="wp-block-image size-large"><img decoding="async" data-id="43" src="https://lickylip.net/wp-content/uploads/2023/08/IMG_2688-887x1024.jpg" alt="" class="wp-image-43"/></figure>
-
-
-
-<figure class="wp-block-image size-large"><img decoding="async" data-id="47" src="https://lickylip.net/wp-content/uploads/2023/08/IMG_2699-1024x683.jpg" alt="" class="wp-image-47"/></figure>
-
-
-
-<figure class="wp-block-image size-large"><img decoding="async" data-id="48" src="https://lickylip.net/wp-content/uploads/2023/08/IMG_2713-1024x683.jpg" alt="" class="wp-image-48"/></figure>
-
-
-
-<figure class="wp-block-image size-large"><img decoding="async" data-id="46" src="https://lickylip.net/wp-content/uploads/2023/08/IMG_2711-EFFECTS-1024x683.jpg" alt="" class="wp-image-46"/></figure>
-</figure>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin: 1.5rem 0;">
+  <img loading="lazy" decoding="async" src="/images/posts/botanic-gardens-dublin-1.jpg" alt="National Botanic Gardens, Dublin" />
+  <img loading="lazy" decoding="async" src="/images/posts/botanic-gardens-dublin-2.jpg" alt="National Botanic Gardens, Dublin" />
+  <img loading="lazy" decoding="async" src="/images/posts/botanic-gardens-dublin-3.jpg" alt="National Botanic Gardens, Dublin" />
+  <img loading="lazy" decoding="async" src="/images/posts/botanic-gardens-dublin-4.jpg" alt="National Botanic Gardens, Dublin" />
+  <img loading="lazy" decoding="async" src="/images/posts/botanic-gardens-dublin-5.jpg" alt="National Botanic Gardens, Dublin" />
+  <img loading="lazy" decoding="async" src="/images/posts/botanic-gardens-dublin-6.jpg" alt="National Botanic Gardens, Dublin" />
+  <img loading="lazy" decoding="async" src="/images/posts/botanic-gardens-dublin-7.jpg" alt="National Botanic Gardens, Dublin" />
+</div>
