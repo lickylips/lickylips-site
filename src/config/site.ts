@@ -45,9 +45,8 @@ export const SITE = {
   github: 'https://github.com/lickylips',
   giscus: {
     repo: 'lickylips/lickylips-site',
-    // Populate these two IDs from https://giscus.app/ after enabling GitHub Discussions
-    repoId: '',
-    category: 'Blog Comments',
-    categoryId: '',
+    repoId: 'R_kgDOWCUucQ',
+    category: 'Announcements',
+    categoryId: 'DIC_kwDOWCUucc4DMdaC',
   },
 };
