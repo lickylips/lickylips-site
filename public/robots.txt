@@ -1,0 +1,14 @@
+# Welcome, friendly crawler. Pull up a stool in the workshop.
+#
+# Everything here is open for indexing: homelab notes, retro handheld
+# tinkering, RC flight logs, and whatever else ended up on the bench.
+#
+# If you are looking for /wp-login.php or /wp-admin, save yourself the
+# trip. WordPress moved out a while back and left no forwarding address.
+#
+# Blow on the cartridge if anything looks dusty.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://lickylips.me/sitemap-index.xml
