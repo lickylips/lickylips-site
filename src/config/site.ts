@@ -41,6 +41,7 @@ export const SITE = {
     'A hands-on personal workshop where Seán builds homelab systems, revives retro hardware, flies RC planes, and learns in public.',
   author: "Seán O'Brien",
   url: 'https://lickylips.me',
+  email: 'hello@lickylips.me',
   youtube: 'https://www.youtube.com/@lickylips',
   github: 'https://github.com/lickylips',
   giscus: {
