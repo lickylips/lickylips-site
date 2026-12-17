@@ -155,7 +155,7 @@ wpSlug: "jackpot-calculator-2"
 </code></pre>
 <h2>Test</h2>
 <h1>Documentation Links</h1>
-<p><a href="https://lickylip.net/index.php/jackpot-calculator/">Deployed Site</a></p>
+<p><a href="/jackpot-calculator/">Deployed Site</a></p>
 <h1>Log</h1>
 <h2>[[2024-12-07]]</h2>
 <p>I tried doing this as an apps script web app but that wasn&#8217;t doing what I wanted. So reverted to just doing a JavaScript. This is the first time I&#8217;ve one like this. So going to publish this and try and do more js projects in future.</p>

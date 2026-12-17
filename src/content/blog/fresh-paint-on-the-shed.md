@@ -7,7 +7,7 @@ wpId: 282
 wpSlug: "fresh-paint-on-the-shed"
 ---
 
-<p class="wp-block-paragraph">If you wandered onto <a href="https://lickylip.net">lickylip.net</a> any time over the past couple of years, you’d be forgiven for thinking the lights were off. My last proper post was the <a href="https://lickylip.net/index.php/2024/12/28/jackpot-calculator-2/">Jackpot Calculator</a> back in December 2024.</p>
+<p class="wp-block-paragraph">If you wandered onto <a href="https://lickylip.net">lickylip.net</a> any time over the past couple of years, you’d be forgiven for thinking the lights were off. My last proper post was the <a href="/blog/jackpot-calculator-2/">Jackpot Calculator</a> back in December 2024.</p>
 
 
 
