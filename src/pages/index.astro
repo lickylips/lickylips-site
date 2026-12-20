@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PillarBadge from '../components/PillarBadge.astro';
+import LiteYouTube from '../components/LiteYouTube.astro';
 import { PILLARS, SITE, type PillarKey } from '../config/site';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -13,19 +14,34 @@ const recentPosts = posts.slice(0, 6);
 <BaseLayout title={SITE.title} description={SITE.description}>
   <section class="hero">
     <div class="container">
-      <div class="hero-kicker">WORKSHOP // LAB — LEARNING IN PUBLIC</div>
-      <h1>Show your workings. Build cool stuff.</h1>
-      <p>
-        Welcome to the <strong>lickylips</strong> workshop. I'm Seán — tinkering with homelabs,
-        reviving retro gaming hardware, flying RC model aircraft, and building small useful web
-        apps straight from the shed.
-      </p>
-      <div class="hero-actions">
-        <a href="/blog/" class="btn btn-primary">Read the Build Logs</a>
-        <a href="/apps/" class="btn btn-secondary">Explore Micro-Apps</a>
-        <a href={SITE.youtube} target="_blank" rel="noopener" class="btn btn-secondary">
-          YouTube @lickylips
-        </a>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker">WORKSHOP // LAB — LEARNING IN PUBLIC</div>
+          <h1>Show your workings. Build cool stuff.</h1>
+          <p>
+            Welcome to the <strong>lickylips</strong> workshop. I'm Seán — tinkering with homelabs,
+            reviving retro gaming hardware, flying RC model aircraft, and building small useful web
+            apps straight from the shed.
+          </p>
+          <div class="hero-actions">
+            <a href="/blog/" class="btn btn-primary">Read the Build Logs</a>
+            <a href="/apps/" class="btn btn-secondary">Explore Micro-Apps</a>
+            <a href={SITE.youtube} target="_blank" rel="noopener" class="btn btn-secondary">
+              YouTube @lickylips
+            </a>
+          </div>
+        </div>
+        <div class="hero-media">
+          <LiteYouTube
+            videoId="CwTxuu0SCeI"
+            title="lickylips Workshop Reel"
+            frame="crt"
+            channel="AV1 // SHED"
+            autoplay
+            loop
+            controls={false}
+          />
+        </div>
       </div>
     </div>
   </section>

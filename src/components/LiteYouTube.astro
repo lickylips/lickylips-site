@@ -1,0 +1,163 @@
+---
+interface Props {
+  videoId: string;
+  title?: string;
+  label?: string;
+  autoplay?: boolean;
+  loop?: boolean;
+  controls?: boolean;
+  frame?: 'default' | 'crt';
+  channel?: string;
+}
+
+const {
+  videoId,
+  title = 'Watch video',
+  label,
+  autoplay = false,
+  loop = false,
+  controls = true,
+  frame = 'default',
+  channel = 'AV1 // SHED',
+} = Astro.props;
+
+const posterUrl = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
+const fallbackPosterUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+
+const embedParams = new URLSearchParams({
+  autoplay: '1',
+  rel: '0',
+  modestbranding: '1',
+  playsinline: '1',
+  iv_load_policy: '3',
+});
+
+if (autoplay) {
+  embedParams.set('mute', '1');
+}
+if (loop) {
+  embedParams.set('loop', '1');
+  embedParams.set('playlist', videoId);
+}
+if (!controls) {
+  embedParams.set('controls', '0');
+  embedParams.set('disablekb', '1');
+  embedParams.set('fs', '0');
+}
+
+const autoplaySrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${embedParams.toString()}`;
+---
+
+{frame === 'crt' ? (
+  <div class="crt-monitor">
+    <div class="crt-bezel">
+      <div class="crt-screen">
+        <iframe
+          src={autoplaySrc}
+          title={title}
+          class:list={['crt-frame', { 'no-pointer': !controls }]}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          tabindex={controls ? undefined : -1}
+        />
+        <div class="crt-scanlines" aria-hidden="true"></div>
+        <div class="crt-vignette" aria-hidden="true"></div>
+        <div class="crt-osd" aria-hidden="true">{channel}</div>
+      </div>
+    </div>
+    <div class="crt-chin">
+      <div class="crt-brand">
+        <span class="crt-grille" aria-hidden="true"></span>
+        <span class="crt-model">LICKYLIPS PVM-169</span>
+      </div>
+      <div class="crt-controls">
+        <a
+          href={watchUrl}
+          target="_blank"
+          rel="noopener"
+          class="crt-watch-btn"
+          aria-label={`Watch ${title} on YouTube with sound`}
+        >
+          WATCH ↗
+        </a>
+        <span class="crt-pwr" title="Power on">
+          <span class="crt-led" aria-hidden="true"></span>
+          PWR
+        </span>
+      </div>
+    </div>
+  </div>
+) : (
+  <div
+    class:list={['lite-yt', { 'is-playing': autoplay }]}
+    data-video-id={videoId}
+    data-video-title={title}
+  >
+    {autoplay ? (
+      <iframe
+        src={autoplaySrc}
+        title={title}
+        class="lite-yt-frame"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      />
+    ) : (
+      <button
+        type="button"
+        class="lite-yt-trigger"
+        aria-label={`Play video: ${title}`}
+      >
+        <img
+          src={posterUrl}
+          alt={title}
+          class="lite-yt-poster"
+          loading="eager"
+          decoding="async"
+          onerror={`this.onerror=null;this.src='${fallbackPosterUrl}'`}
+        />
+        <span class="lite-yt-scrim" aria-hidden="true"></span>
+        {label && (
+          <span class="lite-yt-badge" aria-hidden="true">
+            <span class="lite-yt-dot"></span>
+            {label}
+          </span>
+        )}
+        <span class="lite-yt-play" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.14-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
+          </svg>
+        </span>
+      </button>
+    )}
+  </div>
+)}
+
+{frame !== 'crt' && !autoplay && (
+  <script>
+    document.querySelectorAll<HTMLElement>('.lite-yt').forEach((wrapper) => {
+      const trigger = wrapper.querySelector<HTMLButtonElement>('.lite-yt-trigger');
+      if (!trigger) return;
+
+      trigger.addEventListener('click', () => {
+        const videoId = wrapper.dataset.videoId;
+        const title = wrapper.dataset.videoTitle || 'YouTube video';
+        if (!videoId) return;
+
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&modestbranding=1`;
+        iframe.title = title;
+        iframe.className = 'lite-yt-frame';
+        iframe.allow =
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        iframe.allowFullscreen = true;
+
+        wrapper.classList.add('is-playing');
+        wrapper.innerHTML = '';
+        wrapper.appendChild(iframe);
+      });
+    });
+  </script>
+)}
