@@ -5,8 +5,8 @@ import { SITE } from '../config/site';
 ---
 
 <BaseLayout
-  title={`Bingo Jackpot Calculator — ${SITE.name}`}
-  description="Weekly progressive bingo jackpot and call-count increment tracker."
+  title={`Bingo Jackpot Calculator | ${SITE.name}`}
+  description="Weekly progressive bingo jackpot and call-count tracker with one-tap sharing."
 >
   <article class="container prose section">
     <div class="card-meta" style="margin-bottom: 0.75rem;">
@@ -15,100 +15,538 @@ import { SITE } from '../config/site';
       <span>&middot;</span>
       <a href="/blog/jackpot-calculator-2/">Read the build log &rarr;</a>
     </div>
+
     <h1>Bingo Jackpot Calculator</h1>
-    <p style="color: var(--ll-text-muted);">
+    <p class="jc-intro">
       Starts at <strong>&euro;200</strong> in <strong>40 calls</strong>, adding
-      <strong>+&euro;50</strong> and <strong>+1 call</strong> each week until won. Enter the date
-      the jackpot was last won to see every week's jackpot and call limit up to today.
+      <strong>+&euro;50</strong> and <strong>+1 call</strong> each week until won.
     </p>
 
-    <div class="card" style="margin: 1.75rem 0;">
-      <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: flex-end;">
-        <div style="flex: 1; min-width: 200px;">
-          <label
-            for="lastWonDate"
-            style="display: block; font-family: var(--ll-font-mono); font-size: 0.8rem; margin-bottom: 0.35rem; color: var(--ll-text-muted);"
-          >
-            LAST JACKPOT WON DATE
-          </label>
-          <input
-            type="date"
-            id="lastWonDate"
-            style="width: 100%; padding: 0.6rem 0.75rem; border-radius: var(--ll-radius-sm); border: 1px solid var(--ll-border); background: var(--ll-bg); color: var(--ll-text); font-family: var(--ll-font-mono); font-size: 0.95rem;"
-          />
-        </div>
-        <button type="button" id="calcBtn" class="btn btn-primary">Calculate</button>
+    <!-- Hero Summary + One-Tap Share Card -->
+    <section id="summary" class="jc-hero card" aria-live="polite">
+      <div class="jc-hero-top">
+        <span id="hero-kicker" class="jc-kicker">LOADING LIVE JACKPOT...</span>
+        <span id="sync-badge" class="jc-sync-badge">Syncing...</span>
       </div>
-    </div>
 
-    <div id="summary" style="display: none; margin-bottom: 1.25rem;"></div>
-    <div id="results"></div>
+      <div class="jc-hero-numbers">
+        <div class="jc-stat">
+          <span class="jc-stat-label">Jackpot</span>
+          <span id="hero-jackpot" class="jc-stat-value jc-amber">&euro;200</span>
+        </div>
+        <div class="jc-stat-divider" aria-hidden="true"></div>
+        <div class="jc-stat">
+          <span class="jc-stat-label">Call Limit</span>
+          <span id="hero-calls" class="jc-stat-value">40 calls</span>
+        </div>
+      </div>
+
+      <p id="hero-subline" class="jc-subline"></p>
+
+      <div class="jc-share-bar">
+        <a id="whatsappBtn" class="btn jc-btn-whatsapp" href="#" target="_blank" rel="noopener">
+          Share on WhatsApp
+        </a>
+        <button type="button" id="copyMsgBtn" class="btn btn-primary">
+          Copy Message
+        </button>
+        <button type="button" id="copyLinkBtn" class="btn jc-btn-outline">
+          Copy Link
+        </button>
+      </div>
+    </section>
+
+    <!-- Date Control + Admin Update -->
+    <section class="card jc-controls">
+      <div class="jc-date-row">
+        <div class="jc-field">
+          <label for="lastWonDate" class="jc-label">LAST JACKPOT WON DATE</label>
+          <input type="date" id="lastWonDate" class="jc-input" value="2026-12-18" />
+        </div>
+        <button type="button" id="resetOfficialBtn" class="btn jc-btn-outline" style="display: none;">
+          Reset to Official
+        </button>
+      </div>
+
+      <details class="jc-admin" id="adminDetails">
+        <summary class="jc-admin-summary">Update official date (Admin PIN)</summary>
+        <div class="jc-admin-body">
+          <p class="jc-admin-note">
+            Saving here updates the live page for everyone and updates the Friday morning push.
+          </p>
+          <div class="jc-admin-grid">
+            <div class="jc-field">
+              <label for="adminDate" class="jc-label">NEW LAST WON DATE</label>
+              <input type="date" id="adminDate" class="jc-input" value="2026-12-18" />
+            </div>
+            <div class="jc-field jc-field-pin">
+              <label for="adminPin" class="jc-label">ADMIN PIN</label>
+              <input
+                type="password"
+                id="adminPin"
+                class="jc-input"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="4-digit PIN"
+                maxlength="12"
+              />
+            </div>
+          </div>
+          <div class="jc-admin-actions">
+            <button type="button" id="wonTonightBtn" class="btn jc-btn-outline">
+              Set to Today
+            </button>
+            <button type="button" id="saveOfficialBtn" class="btn btn-primary">
+              Save Official Date
+            </button>
+          </div>
+          <p id="adminStatus" class="jc-admin-status" role="status" aria-live="polite"></p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Week-by-Week Breakdown -->
+    <section id="results" class="jc-results"></section>
   </article>
 
+  <style>
+    .jc-intro {
+      color: var(--ll-text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .jc-hero {
+      border-left: 4px solid var(--ll-amber);
+      margin: 0 0 1.25rem;
+      gap: 1rem;
+    }
+
+    .jc-hero:hover {
+      transform: none;
+    }
+
+    .jc-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .jc-kicker {
+      font-family: var(--ll-font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ll-text-muted);
+    }
+
+    .jc-sync-badge {
+      font-family: var(--ll-font-mono);
+      font-size: 0.72rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--ll-border);
+      background: var(--ll-bg);
+      color: var(--ll-text-muted);
+    }
+
+    .jc-sync-badge.is-live {
+      border-color: var(--ll-teal);
+      color: var(--ll-accent-secondary);
+    }
+
+    .jc-sync-badge.is-preview {
+      border-color: var(--ll-amber);
+      color: var(--ll-accent);
+    }
+
+    .jc-hero-numbers {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      padding: 0.25rem 0;
+    }
+
+    .jc-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .jc-stat-label {
+      font-family: var(--ll-font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ll-text-muted);
+    }
+
+    .jc-stat-value {
+      font-family: var(--ll-font-display);
+      font-size: clamp(1.9rem, 5vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ll-text);
+    }
+
+    .jc-amber {
+      color: var(--ll-accent);
+    }
+
+    .jc-stat-divider {
+      width: 1px;
+      height: 2.8rem;
+      background: var(--ll-border);
+    }
+
+    .jc-subline {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ll-text-muted);
+    }
+
+    .jc-share-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--ll-border);
+    }
+
+    .jc-btn-whatsapp {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: 2px solid #16a34a;
+    }
+
+    .jc-btn-whatsapp:hover {
+      background-color: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .jc-btn-outline {
+      background: var(--ll-bg);
+      color: var(--ll-text);
+      border: 1.5px solid var(--ll-border);
+    }
+
+    .jc-btn-outline:hover {
+      border-color: var(--ll-accent);
+      color: var(--ll-accent);
+    }
+
+    .jc-controls {
+      margin: 0 0 1.5rem;
+      gap: 1rem;
+    }
+
+    .jc-controls:hover {
+      transform: none;
+    }
+
+    .jc-date-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: flex-end;
+    }
+
+    .jc-field {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .jc-field-pin {
+      flex: 0.7;
+      min-width: 140px;
+    }
+
+    .jc-label {
+      display: block;
+      font-family: var(--ll-font-mono);
+      font-size: 0.76rem;
+      margin-bottom: 0.35rem;
+      color: var(--ll-text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .jc-input {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--ll-radius-sm);
+      border: 1px solid var(--ll-border);
+      background: var(--ll-bg);
+      color: var(--ll-text);
+      font-family: var(--ll-font-mono);
+      font-size: 0.95rem;
+    }
+
+    .jc-admin {
+      border-top: 1px solid var(--ll-border);
+      padding-top: 0.85rem;
+    }
+
+    .jc-admin-summary {
+      cursor: pointer;
+      font-family: var(--ll-font-mono);
+      font-size: 0.8rem;
+      color: var(--ll-text-muted);
+      user-select: none;
+    }
+
+    .jc-admin-summary:hover {
+      color: var(--ll-accent);
+    }
+
+    .jc-admin-body {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .jc-admin-note {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ll-text-muted);
+    }
+
+    .jc-admin-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .jc-admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .jc-admin-status {
+      margin: 0;
+      font-family: var(--ll-font-mono);
+      font-size: 0.82rem;
+      min-height: 1.2em;
+    }
+
+    .jc-admin-status.is-ok {
+      color: var(--ll-accent-secondary);
+    }
+
+    .jc-admin-status.is-err {
+      color: #ef4444;
+    }
+
+    .jc-results :global(.jc-row-current) {
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .jc-results :global(.jc-row-next) {
+      opacity: 0.72;
+    }
+
+    .jc-results :global(.jc-pill) {
+      display: inline-block;
+      margin-left: 0.45rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      font-family: var(--ll-font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: var(--ll-amber);
+      color: #13161b;
+      vertical-align: middle;
+    }
+
+    .jc-results :global(.jc-pill-muted) {
+      background: var(--ll-surface);
+      color: var(--ll-text-muted);
+      border: 1px solid var(--ll-border);
+    }
+
+    @media (max-width: 520px) {
+      .jc-stat-divider {
+        display: none;
+      }
+
+      .jc-share-bar .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+    }
+  </style>
+
   <script is:inline>
+    const FALLBACK_LAST_WON = '2026-12-18';
+    const API_URL = '/api/jackpot';
+    const BASE_JACKPOT = 200;
+    const BASE_CALLS = 40;
+    const WEEKLY_JACKPOT_INC = 50;
+    const WEEKLY_CALLS_INC = 1;
+
     const input = document.getElementById('lastWonDate');
-    const btn = document.getElementById('calcBtn');
-    const summaryEl = document.getElementById('summary');
+    const resetOfficialBtn = document.getElementById('resetOfficialBtn');
+    const heroKicker = document.getElementById('hero-kicker');
+    const syncBadge = document.getElementById('sync-badge');
+    const heroJackpot = document.getElementById('hero-jackpot');
+    const heroCalls = document.getElementById('hero-calls');
+    const heroSubline = document.getElementById('hero-subline');
+    const whatsappBtn = document.getElementById('whatsappBtn');
+    const copyMsgBtn = document.getElementById('copyMsgBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
     const resultsEl = document.getElementById('results');
 
-    // Default to 4 weeks ago so it works immediately on load
-    const defaultDate = new Date();
-    defaultDate.setDate(defaultDate.getDate() - 28);
-    input.value = defaultDate.toISOString().split('T')[0];
+    const adminDateInput = document.getElementById('adminDate');
+    const adminPinInput = document.getElementById('adminPin');
+    const wonTonightBtn = document.getElementById('wonTonightBtn');
+    const saveOfficialBtn = document.getElementById('saveOfficialBtn');
+    const adminStatus = document.getElementById('adminStatus');
+
+    let officialLastWon = FALLBACK_LAST_WON;
+    let isSyncedLive = false;
+    let currentShareText = '';
+    let currentShareUrl = 'https://lickylips.me/jackpot-calculator/';
+
+    function parseYmd(ymd) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || '');
+      if (!m) return null;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    }
+
+    function toYmd(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatShortDate(dateObj) {
+      return dateObj.toLocaleDateString('en-IE', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    }
+
+    function formatTableDate(dateObj) {
+      return dateObj.toLocaleDateString('en-GB', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+    }
+
+    function setSyncBadge(mode, text) {
+      syncBadge.textContent = text;
+      syncBadge.classList.remove('is-live', 'is-preview');
+      if (mode === 'live') syncBadge.classList.add('is-live');
+      if (mode === 'preview') syncBadge.classList.add('is-preview');
+    }
 
     function calculateJackpot() {
-      if (!input.value) return;
-      const lastWonDate = new Date(input.value + 'T00:00:00');
-      const today = new Date();
-      const diffMs = today - lastWonDate;
-      const weeksSinceWin = Math.ceil(diffMs / (7 * 24 * 60 * 60 * 1000));
+      const val = input.value;
+      const lastWon = parseYmd(val);
+      if (!lastWon) return;
 
-      if (weeksSinceWin < 1) {
-        summaryEl.style.display = 'none';
-        resultsEl.innerHTML = '<p>Please choose a date in the past.</p>';
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((today.getTime() - lastWon.getTime()) / 86400000);
+
+      const isCustom = val !== officialLastWon;
+      resetOfficialBtn.style.display = isCustom ? 'inline-flex' : 'none';
+      if (isCustom) {
+        setSyncBadge('preview', 'Custom date preview');
+      } else if (isSyncedLive) {
+        setSyncBadge('live', 'Official live date');
+      } else {
+        setSyncBadge('default', 'Default date');
+      }
+
+      if (diffDays < 0) {
+        heroKicker.textContent = 'DATE IN THE FUTURE';
+        heroJackpot.textContent = '€200';
+        heroCalls.textContent = '40 calls';
+        heroSubline.textContent = 'Pick today or a past date when the jackpot was last won.';
+        resultsEl.innerHTML = '';
         return;
       }
 
-      let jackpot = 200;
-      let calls = 40;
-      let rows = '';
-      let latestJackpot = jackpot;
-      let latestCalls = calls;
-      let latestDate = '';
+      const weekNumber = diffDays === 0 ? 1 : Math.ceil(diffDays / 7);
+      const drawDate = new Date(lastWon);
+      drawDate.setDate(lastWon.getDate() + weekNumber * 7);
 
-      for (let i = 1; i <= weeksSinceWin; i++) {
-        const currentDate = new Date(lastWonDate);
-        currentDate.setDate(lastWonDate.getDate() + i * 7);
-        const formattedDate = currentDate.toLocaleDateString('en-GB', {
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-        });
+      const currentJackpot = BASE_JACKPOT + (weekNumber - 1) * WEEKLY_JACKPOT_INC;
+      const currentCalls = BASE_CALLS + (weekNumber - 1) * WEEKLY_CALLS_INC;
+      const nextJackpot = currentJackpot + WEEKLY_JACKPOT_INC;
+      const nextCalls = currentCalls + WEEKLY_CALLS_INC;
 
-        rows += `<tr>
-          <td>Week ${i}</td>
-          <td><code>${formattedDate}</code></td>
-          <td><strong>&euro;${jackpot}</strong></td>
-          <td>${calls} calls</td>
-        </tr>`;
+      const isDrawToday = drawDate.getTime() === today.getTime();
+      const drawLabel = formatShortDate(drawDate);
+      const lastWonLabel = formatShortDate(lastWon);
 
-        latestJackpot = jackpot;
-        latestCalls = calls;
-        latestDate = formattedDate;
-
-        jackpot += 50;
-        calls += 1;
+      if (diffDays === 0) {
+        heroKicker.textContent = `WON TODAY · NEXT DRAW ${drawLabel.toUpperCase()}`;
+      } else if (isDrawToday) {
+        heroKicker.textContent = `TONIGHT'S JACKPOT · WEEK ${weekNumber} (${drawLabel.toUpperCase()})`;
+      } else {
+        heroKicker.textContent = `UPCOMING DRAW · WEEK ${weekNumber} (${drawLabel.toUpperCase()})`;
       }
 
-      summaryEl.style.display = 'block';
-      summaryEl.innerHTML = `<div class="card" style="border-left: 4px solid var(--ll-amber);">
-        <div class="card-meta">CURRENT WEEK (WEEK ${weeksSinceWin} &middot; ${latestDate})</div>
-        <div style="font-family: var(--ll-font-display); font-size: 1.65rem; font-weight: 700;">
-          &euro;${latestJackpot} &mdash; ${latestCalls} calls
-        </div>
-      </div>`;
+      heroJackpot.textContent = `€${currentJackpot}`;
+      heroCalls.textContent = `${currentCalls} calls`;
+      heroSubline.textContent = `Last won on ${lastWonLabel}. If not won, next week climbs to €${nextJackpot} in ${nextCalls} calls.`;
+
+      currentShareUrl = isCustom
+        ? `https://lickylips.me/jackpot-calculator/?won=${encodeURIComponent(val)}`
+        : 'https://lickylips.me/jackpot-calculator/';
+
+      const heading = isDrawToday
+        ? `🎱 Tonight's Bingo Jackpot (${drawLabel})`
+        : `🎱 Bingo Jackpot Update (${drawLabel})`;
+
+      currentShareText = [
+        heading,
+        `💰 Jackpot: €${currentJackpot}`,
+        `📣 Calls: ${currentCalls} calls or fewer`,
+        `📅 Week ${weekNumber} (last won ${lastWonLabel})`,
+        currentShareUrl,
+      ].join('\n');
+
+      whatsappBtn.href = `https://wa.me/?text=${encodeURIComponent(currentShareText)}`;
+
+      let rows = '';
+      for (let i = 1; i <= weekNumber; i++) {
+        const d = new Date(lastWon);
+        d.setDate(lastWon.getDate() + i * 7);
+        const jp = BASE_JACKPOT + (i - 1) * WEEKLY_JACKPOT_INC;
+        const cl = BASE_CALLS + (i - 1) * WEEKLY_CALLS_INC;
+        const isCurrent = i === weekNumber;
+        rows += `<tr class="${isCurrent ? 'jc-row-current' : ''}">
+          <td>Week ${i}${isCurrent ? '<span class="jc-pill">Current</span>' : ''}</td>
+          <td><code>${formatTableDate(d)}</code></td>
+          <td><strong>&euro;${jp}</strong></td>
+          <td>${cl} calls</td>
+        </tr>`;
+      }
+
+      const nextWeekDate = new Date(lastWon);
+      nextWeekDate.setDate(lastWon.getDate() + (weekNumber + 1) * 7);
+      rows += `<tr class="jc-row-next">
+        <td>Week ${weekNumber + 1}<span class="jc-pill jc-pill-muted">If not won</span></td>
+        <td><code>${formatTableDate(nextWeekDate)}</code></td>
+        <td>&euro;${nextJackpot}</td>
+        <td>${nextCalls} calls</td>
+      </tr>`;
 
       resultsEl.innerHTML = `<div class="post-body">
+        <h2 style="margin-top: 0.5rem;">Week-by-Week Progression</h2>
         <table>
           <thead>
             <tr><th>Week</th><th>Date</th><th>Jackpot</th><th>Calls</th></tr>
@@ -118,8 +556,115 @@ import { SITE } from '../config/site';
       </div>`;
     }
 
-    btn.addEventListener('click', calculateJackpot);
+    async function loadOfficialDate() {
+      const params = new URLSearchParams(window.location.search);
+      const queryWon = params.get('won');
+
+      try {
+        const res = await fetch(API_URL, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.lastWonDate && parseYmd(data.lastWonDate)) {
+            officialLastWon = data.lastWonDate;
+            isSyncedLive = true;
+          }
+        }
+      } catch {
+        // Offline or local dev without Worker route: use fallback
+      }
+
+      adminDateInput.value = officialLastWon;
+      if (queryWon && parseYmd(queryWon)) {
+        input.value = queryWon;
+      } else {
+        input.value = officialLastWon;
+      }
+      calculateJackpot();
+    }
+
+    async function copyTextWithFeedback(text, buttonEl, defaultLabel) {
+      try {
+        await navigator.clipboard.writeText(text);
+        buttonEl.textContent = 'Copied!';
+        setTimeout(() => {
+          buttonEl.textContent = defaultLabel;
+        }, 1800);
+      } catch {
+        window.prompt('Copy this text:', text);
+      }
+    }
+
+    copyMsgBtn.addEventListener('click', () => {
+      copyTextWithFeedback(currentShareText, copyMsgBtn, 'Copy Message');
+    });
+
+    copyLinkBtn.addEventListener('click', () => {
+      copyTextWithFeedback(currentShareUrl, copyLinkBtn, 'Copy Link');
+    });
+
     input.addEventListener('change', calculateJackpot);
-    calculateJackpot();
+
+    resetOfficialBtn.addEventListener('click', () => {
+      input.value = officialLastWon;
+      const url = new URL(window.location.href);
+      url.searchParams.delete('won');
+      window.history.replaceState({}, '', url.toString());
+      calculateJackpot();
+    });
+
+    wonTonightBtn.addEventListener('click', () => {
+      adminDateInput.value = toYmd(new Date());
+    });
+
+    saveOfficialBtn.addEventListener('click', async () => {
+      const newDate = adminDateInput.value;
+      const pin = adminPinInput.value.trim();
+      adminStatus.className = 'jc-admin-status';
+
+      if (!parseYmd(newDate)) {
+        adminStatus.textContent = 'Please select a valid date.';
+        adminStatus.classList.add('is-err');
+        return;
+      }
+      if (!pin) {
+        adminStatus.textContent = 'Please enter the Admin PIN.';
+        adminStatus.classList.add('is-err');
+        return;
+      }
+
+      saveOfficialBtn.disabled = true;
+      adminStatus.textContent = 'Saving...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lastWonDate: newDate, pin }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          adminStatus.textContent = data.error || `Save failed (${res.status})`;
+          adminStatus.classList.add('is-err');
+        } else {
+          officialLastWon = data.lastWonDate || newDate;
+          isSyncedLive = true;
+          input.value = officialLastWon;
+          adminPinInput.value = '';
+          const url = new URL(window.location.href);
+          url.searchParams.delete('won');
+          window.history.replaceState({}, '', url.toString());
+          calculateJackpot();
+          adminStatus.textContent = `Saved! Official last won date is now ${officialLastWon}.`;
+          adminStatus.classList.add('is-ok');
+        }
+      } catch {
+        adminStatus.textContent = 'Network error saving date.';
+        adminStatus.classList.add('is-err');
+      } finally {
+        saveOfficialBtn.disabled = false;
+      }
+    });
+
+    loadOfficialDate();
   </script>
 </BaseLayout>
