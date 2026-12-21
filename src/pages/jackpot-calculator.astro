@@ -46,12 +46,21 @@ import { SITE } from '../config/site';
       <p id="hero-skip-note" class="jc-skip-note" style="display: none;"></p>
 
       <!-- Live Shareable Card Preview -->
+      <div class="jc-format-bar" role="group" aria-label="Image card aspect ratio">
+        <button type="button" class="jc-format-btn is-active" data-format="portrait">
+          Instagram &amp; WhatsApp (4:5)
+        </button>
+        <button type="button" class="jc-format-btn" data-format="story">
+          Story / Status (9:16)
+        </button>
+      </div>
+
       <div class="jc-card-preview-wrap">
         <canvas
           id="shareCardCanvas"
           width="1080"
-          height="1080"
-          class="jc-card-canvas"
+          height="1350"
+          class="jc-card-canvas is-portrait"
           aria-label="Shareable Bingo Jackpot graphic card"
         ></canvas>
       </div>
@@ -246,21 +255,58 @@ import { SITE } from '../config/site';
       color: var(--ll-text-muted);
     }
 
+    .jc-format-bar {
+      display: flex;
+      justify-content: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      padding-top: 0.25rem;
+    }
+
+    .jc-format-btn {
+      font-family: var(--ll-font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--ll-border);
+      background: var(--ll-bg);
+      color: var(--ll-text-muted);
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .jc-format-btn:hover {
+      border-color: var(--ll-accent);
+      color: var(--ll-accent);
+    }
+
+    .jc-format-btn.is-active {
+      background: var(--ll-amber);
+      border-color: var(--ll-amber);
+      color: #13161b;
+    }
+
     .jc-card-preview-wrap {
       display: flex;
       justify-content: center;
-      padding: 0.5rem 0 0.25rem;
+      padding: 0.35rem 0 0.25rem;
     }
 
     .jc-card-canvas {
       width: 100%;
-      max-width: 380px;
-      aspect-ratio: 1 / 1;
+      max-width: 360px;
+      aspect-ratio: 4 / 5;
       height: auto;
       border-radius: var(--ll-radius-lg);
       border: 1px solid var(--ll-border);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
       display: block;
+    }
+
+    .jc-card-canvas.is-story {
+      max-width: 270px;
+      aspect-ratio: 9 / 16;
     }
 
     .jc-share-bar {
@@ -530,6 +576,7 @@ import { SITE } from '../config/site';
     const heroSubline = document.getElementById('hero-subline');
     const heroSkipNote = document.getElementById('hero-skip-note');
     const shareCardCanvas = document.getElementById('shareCardCanvas');
+    const formatBtns = document.querySelectorAll('.jc-format-btn');
     const shareImageBtn = document.getElementById('shareImageBtn');
     const downloadImageBtn = document.getElementById('downloadImageBtn');
     const copyMsgBtn = document.getElementById('copyMsgBtn');
@@ -552,6 +599,7 @@ import { SITE } from '../config/site';
     let currentShareText = '';
     let currentShareUrl = 'https://lickylips.me/jackpot-calculator/';
     let currentCardData = null;
+    let cardFormat = 'portrait'; // 'portrait' (1080x1350) | 'story' (1080x1920)
 
     function parseYmd(ymd) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || '');
@@ -609,169 +657,302 @@ import { SITE } from '../config/site';
       ctx.closePath();
     }
 
-    function drawBingoBall(ctx, cx, cy, radius, color, label) {
+    function drawBingoBall(ctx, cx, cy, radius, color, label, alpha = 1) {
       ctx.save();
+      ctx.globalAlpha = alpha;
+      // Soft drop shadow
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = radius * 0.45;
+      ctx.shadowOffsetY = radius * 0.16;
+
       const grad = ctx.createRadialGradient(
-        cx - radius * 0.3,
-        cy - radius * 0.3,
-        radius * 0.1,
+        cx - radius * 0.32,
+        cy - radius * 0.34,
+        radius * 0.08,
         cx,
         cy,
         radius
       );
       grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.22, color);
-      grad.addColorStop(1, '#0d1015');
+      grad.addColorStop(0.2, color);
+      grad.addColorStop(0.85, color);
+      grad.addColorStop(1, '#090b10');
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // Inner white circle
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      // Crisp inner ring + white face
       ctx.beginPath();
-      ctx.arc(cx, cy, radius * 0.48, 0, Math.PI * 2);
-      ctx.fillStyle = '#faf8f4';
+      ctx.arc(cx, cy, radius * 0.52, 0, Math.PI * 2);
+      ctx.fillStyle = '#FAF8F4';
       ctx.fill();
 
-      ctx.fillStyle = '#13161b';
-      ctx.font = `700 ${Math.round(radius * 0.56)}px "Space Grotesk", sans-serif`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.44, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(19, 22, 27, 0.16)';
+      ctx.lineWidth = Math.max(2, radius * 0.04);
+      ctx.stroke();
+
+      ctx.fillStyle = '#13161B';
+      ctx.font = `700 ${Math.round(radius * 0.54)}px "Space Grotesk", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, cx, cy + 2);
+
+      // Glossy specular highlight
+      ctx.beginPath();
+      ctx.ellipse(
+        cx - radius * 0.28,
+        cy - radius * 0.34,
+        radius * 0.22,
+        radius * 0.12,
+        -Math.PI / 5,
+        0,
+        Math.PI * 2
+      );
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSparkle(ctx, x, y, size, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y - size);
+      ctx.quadraticCurveTo(x, y, x + size, y);
+      ctx.quadraticCurveTo(x, y, x, y + size);
+      ctx.quadraticCurveTo(x, y, x - size, y);
+      ctx.quadraticCurveTo(x, y, x, y - size);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
     }
 
     function renderShareCard(data) {
       if (!shareCardCanvas || !data) return;
-      const ctx = shareCardCanvas.getContext('2d');
+      const isStory = cardFormat === 'story';
       const W = 1080;
-      const H = 1080;
+      const H = isStory ? 1920 : 1350;
 
-      // Background base
-      ctx.fillStyle = '#13161B';
+      if (shareCardCanvas.width !== W || shareCardCanvas.height !== H) {
+        shareCardCanvas.width = W;
+        shareCardCanvas.height = H;
+      }
+      shareCardCanvas.classList.toggle('is-story', isStory);
+      shareCardCanvas.classList.toggle('is-portrait', !isStory);
+
+      const ctx = shareCardCanvas.getContext('2d');
+      const centerY = H / 2;
+
+      // 1. Rich midnight poster gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#0B0E14');
+      bgGrad.addColorStop(0.5, '#151A24');
+      bgGrad.addColorStop(1, '#0C1018');
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Warm radial glows
-      const glowAmber = ctx.createRadialGradient(220, 210, 40, 220, 210, 620);
-      glowAmber.addColorStop(0, 'rgba(245, 158, 11, 0.24)');
-      glowAmber.addColorStop(1, 'rgba(245, 158, 11, 0)');
-      ctx.fillStyle = glowAmber;
+      // 2. Stage-light radial glows (amber center-top, rose left, teal bottom-right)
+      const glowGold = ctx.createRadialGradient(W / 2, centerY - 120, 40, W / 2, centerY - 120, 620);
+      glowGold.addColorStop(0, 'rgba(245, 158, 11, 0.30)');
+      glowGold.addColorStop(0.55, 'rgba(245, 158, 11, 0.08)');
+      glowGold.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = glowGold;
       ctx.fillRect(0, 0, W, H);
 
-      const glowTeal = ctx.createRadialGradient(880, 860, 40, 880, 860, 580);
-      glowTeal.addColorStop(0, 'rgba(20, 184, 166, 0.22)');
+      const glowRose = ctx.createRadialGradient(140, 220, 20, 140, 220, 460);
+      glowRose.addColorStop(0, 'rgba(244, 63, 94, 0.22)');
+      glowRose.addColorStop(1, 'rgba(244, 63, 94, 0)');
+      ctx.fillStyle = glowRose;
+      ctx.fillRect(0, 0, W, H);
+
+      const glowTeal = ctx.createRadialGradient(940, H - 240, 20, 940, H - 240, 560);
+      glowTeal.addColorStop(0, 'rgba(20, 184, 166, 0.24)');
       glowTeal.addColorStop(1, 'rgba(20, 184, 166, 0)');
       ctx.fillStyle = glowTeal;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle dot grid texture
-      ctx.fillStyle = 'rgba(243, 241, 236, 0.04)';
-      for (let gx = 48; gx < W; gx += 48) {
-        for (let gy = 48; gy < H; gy += 48) {
+      // 3. Subtle geometric dot pattern
+      ctx.fillStyle = 'rgba(243, 241, 236, 0.038)';
+      for (let gx = 44; gx < W; gx += 44) {
+        for (let gy = 44; gy < H; gy += 44) {
           ctx.beginPath();
-          ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+          ctx.arc(gx, gy, 2, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // Outer golden frame + subtle inner frame
-      drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 38);
-      ctx.strokeStyle = '#F59E0B';
+      // 4. Outer poster frame with metallic gold gradient border
+      const frameGrad = ctx.createLinearGradient(0, 0, W, H);
+      frameGrad.addColorStop(0, '#FBBF24');
+      frameGrad.addColorStop(0.5, '#F59E0B');
+      frameGrad.addColorStop(1, '#14B8A6');
+
+      const pad = isStory ? 54 : 46;
+      const topPad = isStory ? 130 : 46;
+      const botPad = isStory ? 130 : 46;
+      drawRoundedRect(ctx, pad, topPad, W - pad * 2, H - topPad - botPad, 44);
+      ctx.strokeStyle = frameGrad;
       ctx.lineWidth = 5;
       ctx.stroke();
 
-      drawRoundedRect(ctx, 60, 60, W - 120, H - 120, 28);
+      drawRoundedRect(ctx, pad + 18, topPad + 18, W - (pad + 18) * 2, H - (topPad + 18) - (botPad + 18), 32);
       ctx.strokeStyle = 'rgba(243, 241, 236, 0.12)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Decorative bingo balls in top corners (subtle, balanced)
-      drawBingoBall(ctx, 146, 152, 46, '#F43F5E', 'B');
-      drawBingoBall(ctx, 934, 152, 46, '#14B8A6', String(data.calls));
+      // 5. Decorative background sparkles & glossy 3D bingo balls
+      const topAnchor = isStory ? 260 : 168;
+      drawBingoBall(ctx, 162, topAnchor + 14, 56, '#F43F5E', 'B', 0.95);
+      drawBingoBall(ctx, 918, topAnchor + 14, 56, '#14B8A6', String(data.calls), 0.95);
+      drawBingoBall(ctx, 132, H - (isStory ? 340 : 210), 38, '#F59E0B', 'I', 0.42);
+      drawBingoBall(ctx, 948, H - (isStory ? 360 : 220), 40, '#38BDF8', 'O', 0.42);
 
-      // Top badge pill
+      drawSparkle(ctx, 245, centerY - 220, 16, '#FBBF24', 0.65);
+      drawSparkle(ctx, 845, centerY - 190, 13, '#5EEAD4', 0.6);
+      drawSparkle(ctx, 195, centerY + 60, 11, '#F43F5E', 0.5);
+      drawSparkle(ctx, 875, centerY + 85, 15, '#FBBF24', 0.55);
+
+      // 6. Top pill badge
       const badgeText = data.isDrawToday ? "TONIGHT'S BINGO JACKPOT" : 'FRIDAY BINGO JACKPOT';
-      ctx.font = '700 28px "JetBrains Mono", monospace';
-      const badgeW = Math.max(460, ctx.measureText(badgeText).width + 76);
-      drawRoundedRect(ctx, (W - badgeW) / 2, 118, badgeW, 64, 32);
+      ctx.font = '700 26px "JetBrains Mono", monospace';
+      const badgeW = Math.max(460, ctx.measureText(badgeText).width + 92);
+      const badgeY = isStory ? 230 : 138;
+      drawRoundedRect(ctx, (W - badgeW) / 2, badgeY, badgeW, 64, 32);
       ctx.fillStyle = 'rgba(20, 184, 166, 0.16)';
       ctx.fill();
       ctx.strokeStyle = '#14B8A6';
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
+      // Glowing live dot inside badge
+      ctx.beginPath();
+      ctx.arc((W - badgeW) / 2 + 34, badgeY + 32, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#5EEAD4';
+      ctx.fill();
+
       ctx.fillStyle = '#5EEAD4';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(badgeText, W / 2, 151);
+      ctx.fillText(badgeText, W / 2 + 10, badgeY + 33);
 
-      // Draw Date headline
+      // 7. Draw Date headline (kept inside 1:1 center safe zone)
+      const dateY = isStory ? 395 : 292;
       ctx.fillStyle = '#F3F1EC';
-      ctx.font = '700 44px "Space Grotesk", sans-serif';
-      ctx.fillText(data.drawLabel.toUpperCase(), W / 2, 248);
+      ctx.font = '700 50px "Space Grotesk", sans-serif';
+      ctx.fillText(data.drawLabel.toUpperCase(), W / 2, dateY);
 
-      // Divider accent
-      ctx.fillStyle = '#F59E0B';
-      drawRoundedRect(ctx, W / 2 - 70, 290, 140, 6, 3);
+      // Accent bar
+      const barGrad = ctx.createLinearGradient(W / 2 - 90, 0, W / 2 + 90, 0);
+      barGrad.addColorStop(0, '#F43F5E');
+      barGrad.addColorStop(0.5, '#F59E0B');
+      barGrad.addColorStop(1, '#14B8A6');
+      ctx.fillStyle = barGrad;
+      drawRoundedRect(ctx, W / 2 - 90, dateY + 46, 180, 7, 4);
       ctx.fill();
 
-      // Giant Jackpot Amount
+      // 8. Centerpiece Jackpot Spotlight Panel (1:1 Instagram grid safe!)
+      const heroY = isStory ? 730 : 565;
+
+      // Subtle circular halo behind jackpot number
       ctx.save();
-      ctx.shadowColor = 'rgba(245, 158, 11, 0.45)';
-      ctx.shadowBlur = 42;
-      ctx.fillStyle = '#FBBF24';
-      const amountStr = `€${data.jackpot}`;
-      const amountSize = amountStr.length >= 5 ? 200 : 235;
-      ctx.font = `700 ${amountSize}px "Space Grotesk", sans-serif`;
-      ctx.fillText(amountStr, W / 2, 476);
+      ctx.beginPath();
+      ctx.arc(W / 2, heroY - 12, 235, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.18)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 12]);
+      ctx.stroke();
       ctx.restore();
 
-      // Call limit pill
+      // "JACKPOT PRIZE" micro-label
+      ctx.fillStyle = '#9CA6B5';
+      ctx.font = '600 24px "JetBrains Mono", monospace';
+      ctx.fillText('JACKPOT TO BE WON', W / 2, heroY - 165);
+
+      // Giant metallic gold jackpot figure
+      ctx.save();
+      const amountStr = `€${data.jackpot}`;
+      const amountSize = amountStr.length >= 5 ? 215 : 265;
+      ctx.font = `700 ${amountSize}px "Space Grotesk", sans-serif`;
+
+      // Deep dark drop shadow for crisp contrast
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 12;
+
+      const goldGrad = ctx.createLinearGradient(0, heroY - 130, 0, heroY + 115);
+      goldGrad.addColorStop(0, '#FFFBEB');
+      goldGrad.addColorStop(0.32, '#FDE68A');
+      goldGrad.addColorStop(0.62, '#F59E0B');
+      goldGrad.addColorStop(1, '#D97706');
+      ctx.fillStyle = goldGrad;
+      ctx.fillText(amountStr, W / 2, heroY);
+      ctx.restore();
+
+      // 9. Call Limit Ribbon Pill
+      const callY = heroY + 185;
       const callText = `IN ${data.calls} CALLS OR FEWER`;
-      ctx.font = '700 42px "Space Grotesk", sans-serif';
-      const callW = Math.min(820, Math.max(580, ctx.measureText(callText).width + 96));
-      drawRoundedRect(ctx, (W - callW) / 2, 616, callW, 96, 48);
-      ctx.fillStyle = '#1C2128';
+      ctx.font = '700 44px "Space Grotesk", sans-serif';
+      const callW = Math.min(860, Math.max(640, ctx.measureText(callText).width + 110));
+      drawRoundedRect(ctx, (W - callW) / 2, callY - 52, callW, 104, 52);
+      const pillGrad = ctx.createLinearGradient((W - callW) / 2, 0, (W + callW) / 2, 0);
+      pillGrad.addColorStop(0, '#1C2128');
+      pillGrad.addColorStop(1, '#232A35');
+      ctx.fillStyle = pillGrad;
       ctx.fill();
       ctx.strokeStyle = '#F59E0B';
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 4;
       ctx.stroke();
 
       ctx.fillStyle = '#F3F1EC';
-      ctx.fillText(callText, W / 2, 666);
+      ctx.fillText(callText, W / 2, callY + 2);
 
-      // Bottom info card
-      drawRoundedRect(ctx, 108, 764, W - 216, 174, 24);
-      ctx.fillStyle = 'rgba(28, 33, 40, 0.92)';
+      // 10. Bottom Stats Glass Card
+      const cardY = isStory ? 1175 : 920;
+      const cardH = 196;
+      drawRoundedRect(ctx, 108, cardY, W - 216, cardH, 28);
+      ctx.fillStyle = 'rgba(24, 29, 38, 0.90)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(243, 241, 236, 0.14)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Vertical divider inside bottom card
+      // Vertical divider
       ctx.fillStyle = 'rgba(243, 241, 236, 0.14)';
-      ctx.fillRect(W / 2 - 1, 796, 2, 110);
+      ctx.fillRect(W / 2 - 1, cardY + 34, 2, cardH - 68);
 
-      // Left stat: Week & Last Won
+      // Left stat
       ctx.fillStyle = '#9CA6B5';
       ctx.font = '600 22px "JetBrains Mono", monospace';
-      ctx.fillText(`WEEK ${data.weekNumber}`, W / 2 - 216, 822);
+      ctx.fillText(`WEEK ${data.weekNumber}`, W / 2 - 216, cardY + 66);
       ctx.fillStyle = '#F3F1EC';
-      ctx.font = '700 30px "Space Grotesk", sans-serif';
-      ctx.fillText(`Last won ${data.lastWonShort}`, W / 2 - 216, 876);
+      ctx.font = '700 32px "Space Grotesk", sans-serif';
+      ctx.fillText(`Last won ${data.lastWonShort}`, W / 2 - 216, cardY + 128);
 
-      // Right stat: Next week rollover
+      // Right stat
       ctx.fillStyle = '#9CA6B5';
       ctx.font = '600 22px "JetBrains Mono", monospace';
-      ctx.fillText('IF NOT WON', W / 2 + 216, 822);
+      ctx.fillText('NEXT WEEK IF NOT WON', W / 2 + 216, cardY + 66);
       ctx.fillStyle = '#5EEAD4';
-      ctx.font = '700 30px "Space Grotesk", sans-serif';
-      ctx.fillText(`€${data.nextJackpot} in ${data.nextCalls} calls`, W / 2 + 216, 876);
+      ctx.font = '700 32px "Space Grotesk", sans-serif';
+      ctx.fillText(`€${data.nextJackpot} in ${data.nextCalls} calls`, W / 2 + 216, cardY + 128);
 
-      // Footer
+      // 11. Footer CTA + URL
+      const footerY = isStory ? 1560 : 1196;
+      ctx.fillStyle = '#FBBF24';
+      ctx.font = '700 28px "Space Grotesk", sans-serif';
+      ctx.fillText('EYES DOWN  ·  GOOD LUCK!', W / 2, footerY);
+
       ctx.fillStyle = '#9CA6B5';
-      ctx.font = '500 24px "JetBrains Mono", monospace';
-      ctx.fillText('lickylips.me/jackpot-calculator', W / 2, 990);
+      ctx.font = '500 22px "JetBrains Mono", monospace';
+      ctx.fillText('lickylips.me/jackpot-calculator', W / 2, footerY + 48);
     }
 
     function canvasToBlob() {
@@ -1019,11 +1200,22 @@ import { SITE } from '../config/site';
       }
     }
 
+    formatBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const fmt = btn.getAttribute('data-format');
+        if (!fmt || fmt === cardFormat) return;
+        cardFormat = fmt;
+        formatBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (currentCardData) renderShareCard(currentCardData);
+      });
+    });
+
     shareImageBtn.addEventListener('click', async () => {
       if (!currentCardData) return;
       const blob = await canvasToBlob();
       if (!blob) return;
-      const filename = `bingo-jackpot-${currentCardData.drawYmd}.png`;
+      const suffix = cardFormat === 'story' ? '-story' : '';
+      const filename = `bingo-jackpot-${currentCardData.drawYmd}${suffix}.png`;
       const file = new File([blob], filename, { type: 'image/png' });
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1059,7 +1251,8 @@ import { SITE } from '../config/site';
       if (!currentCardData) return;
       const blob = await canvasToBlob();
       if (!blob) return;
-      const filename = `bingo-jackpot-${currentCardData.drawYmd}.png`;
+      const suffix = cardFormat === 'story' ? '-story' : '';
+      const filename = `bingo-jackpot-${currentCardData.drawYmd}${suffix}.png`;
       triggerDownload(blob, filename);
       setFeedback(`Saved ${filename}`);
     });
