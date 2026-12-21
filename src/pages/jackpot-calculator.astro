@@ -6,7 +6,7 @@ import { SITE } from '../config/site';
 
 <BaseLayout
   title={`Bingo Jackpot Calculator | ${SITE.name}`}
-  description="Weekly progressive bingo jackpot and call-count tracker with one-tap sharing."
+  description="Weekly progressive bingo jackpot and call-count tracker with skipped-week support and one-tap sharing."
 >
   <article class="container prose section">
     <div class="card-meta" style="margin-bottom: 0.75rem;">
@@ -18,8 +18,9 @@ import { SITE } from '../config/site';
 
     <h1>Bingo Jackpot Calculator</h1>
     <p class="jc-intro">
-      Starts at <strong>&euro;200</strong> in <strong>40 calls</strong>, adding
-      <strong>+&euro;50</strong> and <strong>+1 call</strong> each week until won.
+      Starts at <strong>&euro;500</strong> in <strong>40 calls</strong>, adding
+      <strong>+&euro;50</strong> and <strong>+1 call</strong> each bingo night until won.
+      Skipped weeks (such as Christmas or bank holidays) do not increment the jackpot.
     </p>
 
     <!-- Hero Summary + One-Tap Share Card -->
@@ -32,7 +33,7 @@ import { SITE } from '../config/site';
       <div class="jc-hero-numbers">
         <div class="jc-stat">
           <span class="jc-stat-label">Jackpot</span>
-          <span id="hero-jackpot" class="jc-stat-value jc-amber">&euro;200</span>
+          <span id="hero-jackpot" class="jc-stat-value jc-amber">&euro;500</span>
         </div>
         <div class="jc-stat-divider" aria-hidden="true"></div>
         <div class="jc-stat">
@@ -42,6 +43,7 @@ import { SITE } from '../config/site';
       </div>
 
       <p id="hero-subline" class="jc-subline"></p>
+      <p id="hero-skip-note" class="jc-skip-note" style="display: none;"></p>
 
       <div class="jc-share-bar">
         <a id="whatsappBtn" class="btn jc-btn-whatsapp" href="#" target="_blank" rel="noopener">
@@ -69,14 +71,15 @@ import { SITE } from '../config/site';
       </div>
 
       <details class="jc-admin" id="adminDetails">
-        <summary class="jc-admin-summary">Update official date (Admin PIN)</summary>
+        <summary class="jc-admin-summary">Update official date &amp; skipped weeks (Admin PIN)</summary>
         <div class="jc-admin-body">
           <p class="jc-admin-note">
-            Saving here updates the live page for everyone and updates the Friday morning push.
+            Changes saved here update the live page for everyone and keep the Friday morning push in sync.
           </p>
+
           <div class="jc-admin-grid">
             <div class="jc-field">
-              <label for="adminDate" class="jc-label">NEW LAST WON DATE</label>
+              <label for="adminDate" class="jc-label">OFFICIAL LAST WON DATE</label>
               <input type="date" id="adminDate" class="jc-input" value="2026-12-18" />
             </div>
             <div class="jc-field jc-field-pin">
@@ -92,12 +95,24 @@ import { SITE } from '../config/site';
               />
             </div>
           </div>
+
+          <div class="jc-skip-manager">
+            <label for="skipDateInput" class="jc-label">SKIPPED WEEKS (NO BINGO)</label>
+            <div class="jc-skip-add-row">
+              <input type="date" id="skipDateInput" class="jc-input" />
+              <button type="button" id="addSkipBtn" class="btn jc-btn-outline">
+                + Add Skip
+              </button>
+            </div>
+            <div id="skipChips" class="jc-chip-list"></div>
+          </div>
+
           <div class="jc-admin-actions">
             <button type="button" id="wonTonightBtn" class="btn jc-btn-outline">
-              Set to Today
+              Set Last Won to Today
             </button>
             <button type="button" id="saveOfficialBtn" class="btn btn-primary">
-              Save Official Date
+              Save Live Settings
             </button>
           </div>
           <p id="adminStatus" class="jc-admin-status" role="status" aria-live="polite"></p>
@@ -118,7 +133,7 @@ import { SITE } from '../config/site';
     .jc-hero {
       border-left: 4px solid var(--ll-amber);
       margin: 0 0 1.25rem;
-      gap: 1rem;
+      gap: 0.9rem;
     }
 
     .jc-hero:hover {
@@ -167,7 +182,7 @@ import { SITE } from '../config/site';
       align-items: center;
       gap: 1.5rem;
       flex-wrap: wrap;
-      padding: 0.25rem 0;
+      padding: 0.2rem 0;
     }
 
     .jc-stat {
@@ -205,6 +220,17 @@ import { SITE } from '../config/site';
     .jc-subline {
       margin: 0;
       font-size: 0.92rem;
+      color: var(--ll-text-muted);
+    }
+
+    .jc-skip-note {
+      margin: 0;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--ll-radius-sm);
+      background: var(--ll-bg);
+      border: 1px solid var(--ll-border);
+      font-family: var(--ll-font-mono);
+      font-size: 0.78rem;
       color: var(--ll-text-muted);
     }
 
@@ -307,7 +333,7 @@ import { SITE } from '../config/site';
       margin-top: 0.9rem;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.9rem;
     }
 
     .jc-admin-note {
@@ -320,6 +346,63 @@ import { SITE } from '../config/site';
       display: flex;
       flex-wrap: wrap;
       gap: 0.85rem;
+    }
+
+    .jc-skip-manager {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .jc-skip-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .jc-skip-add-row .jc-input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .jc-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .jc-chip-list :global(.jc-chip) {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      background: var(--ll-bg);
+      border: 1px solid var(--ll-border);
+      font-family: var(--ll-font-mono);
+      font-size: 0.76rem;
+      color: var(--ll-text);
+    }
+
+    .jc-chip-list :global(.jc-chip-remove) {
+      border: none;
+      background: transparent;
+      color: var(--ll-text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      line-height: 1;
+      padding: 0 0.1rem;
+    }
+
+    .jc-chip-list :global(.jc-chip-remove:hover) {
+      color: #ef4444;
+    }
+
+    .jc-chip-list :global(.jc-chip-empty) {
+      font-family: var(--ll-font-mono);
+      font-size: 0.76rem;
+      color: var(--ll-text-muted);
     }
 
     .jc-admin-actions {
@@ -347,6 +430,10 @@ import { SITE } from '../config/site';
       background: rgba(245, 158, 11, 0.12);
     }
 
+    .jc-results :global(.jc-row-skipped) {
+      opacity: 0.62;
+    }
+
     .jc-results :global(.jc-row-next) {
       opacity: 0.72;
     }
@@ -370,6 +457,12 @@ import { SITE } from '../config/site';
       border: 1px solid var(--ll-border);
     }
 
+    .jc-results :global(.jc-pill-skip) {
+      background: transparent;
+      color: #f43f5e;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+    }
+
     @media (max-width: 520px) {
       .jc-stat-divider {
         display: none;
@@ -384,8 +477,9 @@ import { SITE } from '../config/site';
 
   <script is:inline>
     const FALLBACK_LAST_WON = '2026-12-18';
+    const FALLBACK_SKIPPED = ['2026-12-25'];
     const API_URL = '/api/jackpot';
-    const BASE_JACKPOT = 200;
+    const BASE_JACKPOT = 500;
     const BASE_CALLS = 40;
     const WEEKLY_JACKPOT_INC = 50;
     const WEEKLY_CALLS_INC = 1;
@@ -397,6 +491,7 @@ import { SITE } from '../config/site';
     const heroJackpot = document.getElementById('hero-jackpot');
     const heroCalls = document.getElementById('hero-calls');
     const heroSubline = document.getElementById('hero-subline');
+    const heroSkipNote = document.getElementById('hero-skip-note');
     const whatsappBtn = document.getElementById('whatsappBtn');
     const copyMsgBtn = document.getElementById('copyMsgBtn');
     const copyLinkBtn = document.getElementById('copyLinkBtn');
@@ -404,11 +499,16 @@ import { SITE } from '../config/site';
 
     const adminDateInput = document.getElementById('adminDate');
     const adminPinInput = document.getElementById('adminPin');
+    const skipDateInput = document.getElementById('skipDateInput');
+    const addSkipBtn = document.getElementById('addSkipBtn');
+    const skipChips = document.getElementById('skipChips');
     const wonTonightBtn = document.getElementById('wonTonightBtn');
     const saveOfficialBtn = document.getElementById('saveOfficialBtn');
     const adminStatus = document.getElementById('adminStatus');
 
     let officialLastWon = FALLBACK_LAST_WON;
+    let officialSkipped = [...FALLBACK_SKIPPED];
+    let draftSkipped = [...FALLBACK_SKIPPED];
     let isSyncedLive = false;
     let currentShareText = '';
     let currentShareUrl = 'https://lickylips.me/jackpot-calculator/';
@@ -450,6 +550,25 @@ import { SITE } from '../config/site';
       if (mode === 'preview') syncBadge.classList.add('is-preview');
     }
 
+    function renderSkipChips() {
+      const sorted = Array.from(new Set(draftSkipped)).sort();
+      draftSkipped = sorted;
+      if (sorted.length === 0) {
+        skipChips.innerHTML = '<span class="jc-chip-empty">No skipped weeks set.</span>';
+        return;
+      }
+      skipChips.innerHTML = sorted
+        .map((ymd) => {
+          const d = parseYmd(ymd);
+          const label = d ? formatShortDate(d) : ymd;
+          return `<span class="jc-chip">
+            <span>${label}</span>
+            <button type="button" class="jc-chip-remove" data-skip-date="${ymd}" aria-label="Remove ${ymd}">&times;</button>
+          </span>`;
+        })
+        .join('');
+    }
+
     function calculateJackpot() {
       const val = input.value;
       const lastWon = parseYmd(val);
@@ -457,12 +576,19 @@ import { SITE } from '../config/site';
 
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const todayYmd = toYmd(today);
       const diffDays = Math.round((today.getTime() - lastWon.getTime()) / 86400000);
 
-      const isCustom = val !== officialLastWon;
+      const activeSkipped = draftSkipped.filter((d) => d > val);
+      const skipSet = new Set(activeSkipped);
+
+      const isCustom =
+        val !== officialLastWon ||
+        JSON.stringify([...draftSkipped].sort()) !== JSON.stringify([...officialSkipped].sort());
       resetOfficialBtn.style.display = isCustom ? 'inline-flex' : 'none';
+
       if (isCustom) {
-        setSyncBadge('preview', 'Custom date preview');
+        setSyncBadge('preview', 'Custom preview');
       } else if (isSyncedLive) {
         setSyncBadge('live', 'Official live date');
       } else {
@@ -471,37 +597,80 @@ import { SITE } from '../config/site';
 
       if (diffDays < 0) {
         heroKicker.textContent = 'DATE IN THE FUTURE';
-        heroJackpot.textContent = '€200';
-        heroCalls.textContent = '40 calls';
+        heroJackpot.textContent = `€${BASE_JACKPOT}`;
+        heroCalls.textContent = `${BASE_CALLS} calls`;
         heroSubline.textContent = 'Pick today or a past date when the jackpot was last won.';
+        heroSkipNote.style.display = 'none';
         resultsEl.innerHTML = '';
         return;
       }
 
-      const weekNumber = diffDays === 0 ? 1 : Math.ceil(diffDays / 7);
-      const drawDate = new Date(lastWon);
-      drawDate.setDate(lastWon.getDate() + weekNumber * 7);
+      const schedule = [];
+      let playedWeek = 0;
+      let currentEntry = null;
+      let nextEntry = null;
 
-      const currentJackpot = BASE_JACKPOT + (weekNumber - 1) * WEEKLY_JACKPOT_INC;
-      const currentCalls = BASE_CALLS + (weekNumber - 1) * WEEKLY_CALLS_INC;
-      const nextJackpot = currentJackpot + WEEKLY_JACKPOT_INC;
-      const nextCalls = currentCalls + WEEKLY_CALLS_INC;
+      for (let step = 1; step <= 520; step++) {
+        const candidate = new Date(lastWon);
+        candidate.setDate(lastWon.getDate() + step * 7);
+        const ymd = toYmd(candidate);
 
-      const isDrawToday = drawDate.getTime() === today.getTime();
-      const drawLabel = formatShortDate(drawDate);
+        if (skipSet.has(ymd)) {
+          schedule.push({ date: candidate, ymd, skipped: true });
+          continue;
+        }
+
+        playedWeek += 1;
+        const entry = {
+          date: candidate,
+          ymd,
+          skipped: false,
+          weekNumber: playedWeek,
+          jackpot: BASE_JACKPOT + (playedWeek - 1) * WEEKLY_JACKPOT_INC,
+          calls: BASE_CALLS + (playedWeek - 1) * WEEKLY_CALLS_INC,
+        };
+        schedule.push(entry);
+
+        if (!currentEntry && candidate.getTime() >= today.getTime()) {
+          currentEntry = entry;
+        } else if (currentEntry && !nextEntry) {
+          nextEntry = entry;
+          break;
+        }
+      }
+
+      if (!currentEntry) return;
+
+      const drawLabel = formatShortDate(currentEntry.date);
       const lastWonLabel = formatShortDate(lastWon);
+      const isDrawToday = currentEntry.ymd === todayYmd;
 
       if (diffDays === 0) {
         heroKicker.textContent = `WON TODAY · NEXT DRAW ${drawLabel.toUpperCase()}`;
       } else if (isDrawToday) {
-        heroKicker.textContent = `TONIGHT'S JACKPOT · WEEK ${weekNumber} (${drawLabel.toUpperCase()})`;
+        heroKicker.textContent = `TONIGHT'S JACKPOT · WEEK ${currentEntry.weekNumber} (${drawLabel.toUpperCase()})`;
       } else {
-        heroKicker.textContent = `UPCOMING DRAW · WEEK ${weekNumber} (${drawLabel.toUpperCase()})`;
+        heroKicker.textContent = `NEXT BINGO DRAW · WEEK ${currentEntry.weekNumber} (${drawLabel.toUpperCase()})`;
       }
 
-      heroJackpot.textContent = `€${currentJackpot}`;
-      heroCalls.textContent = `${currentCalls} calls`;
-      heroSubline.textContent = `Last won on ${lastWonLabel}. If not won, next week climbs to €${nextJackpot} in ${nextCalls} calls.`;
+      heroJackpot.textContent = `€${currentEntry.jackpot}`;
+      heroCalls.textContent = `${currentEntry.calls} calls`;
+
+      const nextText = nextEntry
+        ? ` If not won, next draw (${formatShortDate(nextEntry.date)}) climbs to €${nextEntry.jackpot} in ${nextEntry.calls} calls.`
+        : '';
+      heroSubline.textContent = `Last won on ${lastWonLabel}.${nextText}`;
+
+      const skippedBeforeCurrent = schedule.filter(
+        (item) => item.skipped && item.date.getTime() < currentEntry.date.getTime()
+      );
+      if (skippedBeforeCurrent.length > 0) {
+        const labels = skippedBeforeCurrent.map((s) => formatShortDate(s.date)).join(', ');
+        heroSkipNote.textContent = `Skipped (no bingo): ${labels}`;
+        heroSkipNote.style.display = 'block';
+      } else {
+        heroSkipNote.style.display = 'none';
+      }
 
       currentShareUrl = isCustom
         ? `https://lickylips.me/jackpot-calculator/?won=${encodeURIComponent(val)}`
@@ -509,41 +678,44 @@ import { SITE } from '../config/site';
 
       const heading = isDrawToday
         ? `🎱 Tonight's Bingo Jackpot (${drawLabel})`
-        : `🎱 Bingo Jackpot Update (${drawLabel})`;
+        : `🎱 Next Bingo Jackpot (${drawLabel})`;
 
       currentShareText = [
         heading,
-        `💰 Jackpot: €${currentJackpot}`,
-        `📣 Calls: ${currentCalls} calls or fewer`,
-        `📅 Week ${weekNumber} (last won ${lastWonLabel})`,
+        `💰 Jackpot: €${currentEntry.jackpot}`,
+        `📣 Calls: ${currentEntry.calls} calls or fewer`,
+        `📅 Week ${currentEntry.weekNumber} (last won ${lastWonLabel})`,
         currentShareUrl,
       ].join('\n');
 
       whatsappBtn.href = `https://wa.me/?text=${encodeURIComponent(currentShareText)}`;
 
-      let rows = '';
-      for (let i = 1; i <= weekNumber; i++) {
-        const d = new Date(lastWon);
-        d.setDate(lastWon.getDate() + i * 7);
-        const jp = BASE_JACKPOT + (i - 1) * WEEKLY_JACKPOT_INC;
-        const cl = BASE_CALLS + (i - 1) * WEEKLY_CALLS_INC;
-        const isCurrent = i === weekNumber;
-        rows += `<tr class="${isCurrent ? 'jc-row-current' : ''}">
-          <td>Week ${i}${isCurrent ? '<span class="jc-pill">Current</span>' : ''}</td>
-          <td><code>${formatTableDate(d)}</code></td>
-          <td><strong>&euro;${jp}</strong></td>
-          <td>${cl} calls</td>
-        </tr>`;
-      }
-
-      const nextWeekDate = new Date(lastWon);
-      nextWeekDate.setDate(lastWon.getDate() + (weekNumber + 1) * 7);
-      rows += `<tr class="jc-row-next">
-        <td>Week ${weekNumber + 1}<span class="jc-pill jc-pill-muted">If not won</span></td>
-        <td><code>${formatTableDate(nextWeekDate)}</code></td>
-        <td>&euro;${nextJackpot}</td>
-        <td>${nextCalls} calls</td>
-      </tr>`;
+      const rows = schedule
+        .map((item) => {
+          if (item.skipped) {
+            return `<tr class="jc-row-skipped">
+              <td>No Bingo<span class="jc-pill jc-pill-skip">Skipped</span></td>
+              <td><code>${formatTableDate(item.date)}</code></td>
+              <td>&mdash;</td>
+              <td>No draw</td>
+            </tr>`;
+          }
+          const isCurrent = item === currentEntry;
+          const isNext = item === nextEntry;
+          const rowClass = isCurrent ? 'jc-row-current' : isNext ? 'jc-row-next' : '';
+          const badge = isCurrent
+            ? '<span class="jc-pill">Next Draw</span>'
+            : isNext
+              ? '<span class="jc-pill jc-pill-muted">If not won</span>'
+              : '';
+          return `<tr class="${rowClass}">
+            <td>Week ${item.weekNumber}${badge}</td>
+            <td><code>${formatTableDate(item.date)}</code></td>
+            <td><strong>&euro;${item.jackpot}</strong></td>
+            <td>${item.calls} calls</td>
+          </tr>`;
+        })
+        .join('');
 
       resultsEl.innerHTML = `<div class="post-body">
         <h2 style="margin-top: 0.5rem;">Week-by-Week Progression</h2>
@@ -566,6 +738,8 @@ import { SITE } from '../config/site';
           const data = await res.json();
           if (data && data.lastWonDate && parseYmd(data.lastWonDate)) {
             officialLastWon = data.lastWonDate;
+            officialSkipped = Array.isArray(data.skippedDates) ? [...data.skippedDates] : [];
+            draftSkipped = [...officialSkipped];
             isSyncedLive = true;
           }
         }
@@ -579,6 +753,7 @@ import { SITE } from '../config/site';
       } else {
         input.value = officialLastWon;
       }
+      renderSkipChips();
       calculateJackpot();
     }
 
@@ -606,9 +781,32 @@ import { SITE } from '../config/site';
 
     resetOfficialBtn.addEventListener('click', () => {
       input.value = officialLastWon;
+      adminDateInput.value = officialLastWon;
+      draftSkipped = [...officialSkipped];
       const url = new URL(window.location.href);
       url.searchParams.delete('won');
       window.history.replaceState({}, '', url.toString());
+      renderSkipChips();
+      calculateJackpot();
+    });
+
+    addSkipBtn.addEventListener('click', () => {
+      const ymd = skipDateInput.value;
+      if (!parseYmd(ymd)) return;
+      if (!draftSkipped.includes(ymd)) {
+        draftSkipped.push(ymd);
+        renderSkipChips();
+        calculateJackpot();
+      }
+      skipDateInput.value = '';
+    });
+
+    skipChips.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-skip-date]');
+      if (!btn) return;
+      const targetDate = btn.getAttribute('data-skip-date');
+      draftSkipped = draftSkipped.filter((d) => d !== targetDate);
+      renderSkipChips();
       calculateJackpot();
     });
 
@@ -639,7 +837,11 @@ import { SITE } from '../config/site';
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lastWonDate: newDate, pin }),
+          body: JSON.stringify({
+            lastWonDate: newDate,
+            skippedDates: draftSkipped,
+            pin,
+          }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -647,18 +849,22 @@ import { SITE } from '../config/site';
           adminStatus.classList.add('is-err');
         } else {
           officialLastWon = data.lastWonDate || newDate;
+          officialSkipped = Array.isArray(data.skippedDates) ? [...data.skippedDates] : [];
+          draftSkipped = [...officialSkipped];
           isSyncedLive = true;
           input.value = officialLastWon;
+          adminDateInput.value = officialLastWon;
           adminPinInput.value = '';
           const url = new URL(window.location.href);
           url.searchParams.delete('won');
           window.history.replaceState({}, '', url.toString());
+          renderSkipChips();
           calculateJackpot();
-          adminStatus.textContent = `Saved! Official last won date is now ${officialLastWon}.`;
+          adminStatus.textContent = `Saved! Official date: ${officialLastWon} (${officialSkipped.length} skipped week${officialSkipped.length === 1 ? '' : 's'}).`;
           adminStatus.classList.add('is-ok');
         }
       } catch {
-        adminStatus.textContent = 'Network error saving date.';
+        adminStatus.textContent = 'Network error saving settings.';
         adminStatus.classList.add('is-err');
       } finally {
         saveOfficialBtn.disabled = false;
