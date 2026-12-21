@@ -6,7 +6,7 @@ import { SITE } from '../config/site';
 
 <BaseLayout
   title={`Bingo Jackpot Calculator | ${SITE.name}`}
-  description="Weekly progressive bingo jackpot and call-count tracker with skipped-week support and one-tap sharing."
+  description="Weekly progressive bingo jackpot and call-count tracker with skipped-week support and shareable image cards."
 >
   <article class="container prose section">
     <div class="card-meta" style="margin-bottom: 0.75rem;">
@@ -23,7 +23,7 @@ import { SITE } from '../config/site';
       Skipped weeks (such as Christmas or bank holidays) do not increment the jackpot.
     </p>
 
-    <!-- Hero Summary + One-Tap Share Card -->
+    <!-- Hero Summary + Shareable Card Preview -->
     <section id="summary" class="jc-hero card" aria-live="polite">
       <div class="jc-hero-top">
         <span id="hero-kicker" class="jc-kicker">LOADING LIVE JACKPOT...</span>
@@ -45,17 +45,29 @@ import { SITE } from '../config/site';
       <p id="hero-subline" class="jc-subline"></p>
       <p id="hero-skip-note" class="jc-skip-note" style="display: none;"></p>
 
+      <!-- Live Shareable Card Preview -->
+      <div class="jc-card-preview-wrap">
+        <canvas
+          id="shareCardCanvas"
+          width="1080"
+          height="1080"
+          class="jc-card-canvas"
+          aria-label="Shareable Bingo Jackpot graphic card"
+        ></canvas>
+      </div>
+
       <div class="jc-share-bar">
-        <a id="whatsappBtn" class="btn jc-btn-whatsapp" href="#" target="_blank" rel="noopener">
-          Share on WhatsApp
-        </a>
-        <button type="button" id="copyMsgBtn" class="btn btn-primary">
-          Copy Message
+        <button type="button" id="shareImageBtn" class="btn jc-btn-whatsapp">
+          Share Card Image
         </button>
-        <button type="button" id="copyLinkBtn" class="btn jc-btn-outline">
-          Copy Link
+        <button type="button" id="downloadImageBtn" class="btn btn-primary">
+          Download PNG
+        </button>
+        <button type="button" id="copyMsgBtn" class="btn jc-btn-outline">
+          Copy Text
         </button>
       </div>
+      <p id="shareFeedback" class="jc-share-feedback" role="status" aria-live="polite"></p>
     </section>
 
     <!-- Date Control + Admin Update -->
@@ -234,12 +246,37 @@ import { SITE } from '../config/site';
       color: var(--ll-text-muted);
     }
 
+    .jc-card-preview-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 0.5rem 0 0.25rem;
+    }
+
+    .jc-card-canvas {
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      border-radius: var(--ll-radius-lg);
+      border: 1px solid var(--ll-border);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      display: block;
+    }
+
     .jc-share-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 0.6rem;
       padding-top: 0.85rem;
       border-top: 1px solid var(--ll-border);
+    }
+
+    .jc-share-feedback {
+      margin: -0.35rem 0 0;
+      font-family: var(--ll-font-mono);
+      font-size: 0.78rem;
+      color: var(--ll-accent-secondary);
+      min-height: 1.1em;
     }
 
     .jc-btn-whatsapp {
@@ -492,9 +529,11 @@ import { SITE } from '../config/site';
     const heroCalls = document.getElementById('hero-calls');
     const heroSubline = document.getElementById('hero-subline');
     const heroSkipNote = document.getElementById('hero-skip-note');
-    const whatsappBtn = document.getElementById('whatsappBtn');
+    const shareCardCanvas = document.getElementById('shareCardCanvas');
+    const shareImageBtn = document.getElementById('shareImageBtn');
+    const downloadImageBtn = document.getElementById('downloadImageBtn');
     const copyMsgBtn = document.getElementById('copyMsgBtn');
-    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const shareFeedback = document.getElementById('shareFeedback');
     const resultsEl = document.getElementById('results');
 
     const adminDateInput = document.getElementById('adminDate');
@@ -512,6 +551,7 @@ import { SITE } from '../config/site';
     let isSyncedLive = false;
     let currentShareText = '';
     let currentShareUrl = 'https://lickylips.me/jackpot-calculator/';
+    let currentCardData = null;
 
     function parseYmd(ymd) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || '');
@@ -548,6 +588,207 @@ import { SITE } from '../config/site';
       syncBadge.classList.remove('is-live', 'is-preview');
       if (mode === 'live') syncBadge.classList.add('is-live');
       if (mode === 'preview') syncBadge.classList.add('is-preview');
+    }
+
+    function setFeedback(text) {
+      shareFeedback.textContent = text;
+      if (text) {
+        setTimeout(() => {
+          if (shareFeedback.textContent === text) shareFeedback.textContent = '';
+        }, 3200);
+      }
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawBingoBall(ctx, cx, cy, radius, color, label) {
+      ctx.save();
+      const grad = ctx.createRadialGradient(
+        cx - radius * 0.3,
+        cy - radius * 0.3,
+        radius * 0.1,
+        cx,
+        cy,
+        radius
+      );
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.22, color);
+      grad.addColorStop(1, '#0d1015');
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Inner white circle
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.48, 0, Math.PI * 2);
+      ctx.fillStyle = '#faf8f4';
+      ctx.fill();
+
+      ctx.fillStyle = '#13161b';
+      ctx.font = `700 ${Math.round(radius * 0.56)}px "Space Grotesk", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx, cy + 2);
+      ctx.restore();
+    }
+
+    function renderShareCard(data) {
+      if (!shareCardCanvas || !data) return;
+      const ctx = shareCardCanvas.getContext('2d');
+      const W = 1080;
+      const H = 1080;
+
+      // Background base
+      ctx.fillStyle = '#13161B';
+      ctx.fillRect(0, 0, W, H);
+
+      // Warm radial glows
+      const glowAmber = ctx.createRadialGradient(220, 210, 40, 220, 210, 620);
+      glowAmber.addColorStop(0, 'rgba(245, 158, 11, 0.24)');
+      glowAmber.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = glowAmber;
+      ctx.fillRect(0, 0, W, H);
+
+      const glowTeal = ctx.createRadialGradient(880, 860, 40, 880, 860, 580);
+      glowTeal.addColorStop(0, 'rgba(20, 184, 166, 0.22)');
+      glowTeal.addColorStop(1, 'rgba(20, 184, 166, 0)');
+      ctx.fillStyle = glowTeal;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle dot grid texture
+      ctx.fillStyle = 'rgba(243, 241, 236, 0.04)';
+      for (let gx = 48; gx < W; gx += 48) {
+        for (let gy = 48; gy < H; gy += 48) {
+          ctx.beginPath();
+          ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Outer golden frame + subtle inner frame
+      drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 38);
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      drawRoundedRect(ctx, 60, 60, W - 120, H - 120, 28);
+      ctx.strokeStyle = 'rgba(243, 241, 236, 0.12)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Decorative bingo balls in top corners (subtle, balanced)
+      drawBingoBall(ctx, 146, 152, 46, '#F43F5E', 'B');
+      drawBingoBall(ctx, 934, 152, 46, '#14B8A6', String(data.calls));
+
+      // Top badge pill
+      const badgeText = data.isDrawToday ? "TONIGHT'S BINGO JACKPOT" : 'FRIDAY BINGO JACKPOT';
+      ctx.font = '700 28px "JetBrains Mono", monospace';
+      const badgeW = Math.max(460, ctx.measureText(badgeText).width + 76);
+      drawRoundedRect(ctx, (W - badgeW) / 2, 118, badgeW, 64, 32);
+      ctx.fillStyle = 'rgba(20, 184, 166, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = '#14B8A6';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#5EEAD4';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, W / 2, 151);
+
+      // Draw Date headline
+      ctx.fillStyle = '#F3F1EC';
+      ctx.font = '700 44px "Space Grotesk", sans-serif';
+      ctx.fillText(data.drawLabel.toUpperCase(), W / 2, 248);
+
+      // Divider accent
+      ctx.fillStyle = '#F59E0B';
+      drawRoundedRect(ctx, W / 2 - 70, 290, 140, 6, 3);
+      ctx.fill();
+
+      // Giant Jackpot Amount
+      ctx.save();
+      ctx.shadowColor = 'rgba(245, 158, 11, 0.45)';
+      ctx.shadowBlur = 42;
+      ctx.fillStyle = '#FBBF24';
+      const amountStr = `€${data.jackpot}`;
+      const amountSize = amountStr.length >= 5 ? 200 : 235;
+      ctx.font = `700 ${amountSize}px "Space Grotesk", sans-serif`;
+      ctx.fillText(amountStr, W / 2, 476);
+      ctx.restore();
+
+      // Call limit pill
+      const callText = `IN ${data.calls} CALLS OR FEWER`;
+      ctx.font = '700 42px "Space Grotesk", sans-serif';
+      const callW = Math.min(820, Math.max(580, ctx.measureText(callText).width + 96));
+      drawRoundedRect(ctx, (W - callW) / 2, 616, callW, 96, 48);
+      ctx.fillStyle = '#1C2128';
+      ctx.fill();
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#F3F1EC';
+      ctx.fillText(callText, W / 2, 666);
+
+      // Bottom info card
+      drawRoundedRect(ctx, 108, 764, W - 216, 174, 24);
+      ctx.fillStyle = 'rgba(28, 33, 40, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(243, 241, 236, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Vertical divider inside bottom card
+      ctx.fillStyle = 'rgba(243, 241, 236, 0.14)';
+      ctx.fillRect(W / 2 - 1, 796, 2, 110);
+
+      // Left stat: Week & Last Won
+      ctx.fillStyle = '#9CA6B5';
+      ctx.font = '600 22px "JetBrains Mono", monospace';
+      ctx.fillText(`WEEK ${data.weekNumber}`, W / 2 - 216, 822);
+      ctx.fillStyle = '#F3F1EC';
+      ctx.font = '700 30px "Space Grotesk", sans-serif';
+      ctx.fillText(`Last won ${data.lastWonShort}`, W / 2 - 216, 876);
+
+      // Right stat: Next week rollover
+      ctx.fillStyle = '#9CA6B5';
+      ctx.font = '600 22px "JetBrains Mono", monospace';
+      ctx.fillText('IF NOT WON', W / 2 + 216, 822);
+      ctx.fillStyle = '#5EEAD4';
+      ctx.font = '700 30px "Space Grotesk", sans-serif';
+      ctx.fillText(`€${data.nextJackpot} in ${data.nextCalls} calls`, W / 2 + 216, 876);
+
+      // Footer
+      ctx.fillStyle = '#9CA6B5';
+      ctx.font = '500 24px "JetBrains Mono", monospace';
+      ctx.fillText('lickylips.me/jackpot-calculator', W / 2, 990);
+    }
+
+    function canvasToBlob() {
+      return new Promise((resolve) => {
+        shareCardCanvas.toBlob((blob) => resolve(blob), 'image/png');
+      });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function renderSkipChips() {
@@ -643,6 +884,10 @@ import { SITE } from '../config/site';
 
       const drawLabel = formatShortDate(currentEntry.date);
       const lastWonLabel = formatShortDate(lastWon);
+      const lastWonShort = lastWon.toLocaleDateString('en-IE', {
+        day: 'numeric',
+        month: 'short',
+      });
       const isDrawToday = currentEntry.ymd === todayYmd;
 
       if (diffDays === 0) {
@@ -688,7 +933,18 @@ import { SITE } from '../config/site';
         currentShareUrl,
       ].join('\n');
 
-      whatsappBtn.href = `https://wa.me/?text=${encodeURIComponent(currentShareText)}`;
+      currentCardData = {
+        drawYmd: currentEntry.ymd,
+        drawLabel,
+        isDrawToday,
+        jackpot: currentEntry.jackpot,
+        calls: currentEntry.calls,
+        weekNumber: currentEntry.weekNumber,
+        lastWonShort,
+        nextJackpot: nextEntry ? nextEntry.jackpot : currentEntry.jackpot + WEEKLY_JACKPOT_INC,
+        nextCalls: nextEntry ? nextEntry.calls : currentEntry.calls + WEEKLY_CALLS_INC,
+      };
+      renderShareCard(currentCardData);
 
       const rows = schedule
         .map((item) => {
@@ -755,26 +1011,69 @@ import { SITE } from '../config/site';
       }
       renderSkipChips();
       calculateJackpot();
-    }
 
-    async function copyTextWithFeedback(text, buttonEl, defaultLabel) {
-      try {
-        await navigator.clipboard.writeText(text);
-        buttonEl.textContent = 'Copied!';
-        setTimeout(() => {
-          buttonEl.textContent = defaultLabel;
-        }, 1800);
-      } catch {
-        window.prompt('Copy this text:', text);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (currentCardData) renderShareCard(currentCardData);
+        });
       }
     }
 
-    copyMsgBtn.addEventListener('click', () => {
-      copyTextWithFeedback(currentShareText, copyMsgBtn, 'Copy Message');
+    shareImageBtn.addEventListener('click', async () => {
+      if (!currentCardData) return;
+      const blob = await canvasToBlob();
+      if (!blob) return;
+      const filename = `bingo-jackpot-${currentCardData.drawYmd}.png`;
+      const file = new File([blob], filename, { type: 'image/png' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `Bingo Jackpot (${currentCardData.drawLabel})`,
+            text: `Bingo Jackpot: €${currentCardData.jackpot} in ${currentCardData.calls} calls or fewer (${currentCardData.drawLabel})`,
+          });
+          setFeedback('Card shared!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // Desktop fallback: copy image to clipboard if supported, else download PNG
+      if (navigator.clipboard && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          setFeedback('Card image copied to clipboard! Paste it straight into WhatsApp.');
+          return;
+        } catch {
+          // Fall through to download
+        }
+      }
+
+      triggerDownload(blob, filename);
+      setFeedback(`Downloaded ${filename} ready to share!`);
     });
 
-    copyLinkBtn.addEventListener('click', () => {
-      copyTextWithFeedback(currentShareUrl, copyLinkBtn, 'Copy Link');
+    downloadImageBtn.addEventListener('click', async () => {
+      if (!currentCardData) return;
+      const blob = await canvasToBlob();
+      if (!blob) return;
+      const filename = `bingo-jackpot-${currentCardData.drawYmd}.png`;
+      triggerDownload(blob, filename);
+      setFeedback(`Saved ${filename}`);
+    });
+
+    copyMsgBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(currentShareText);
+        copyMsgBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyMsgBtn.textContent = 'Copy Text';
+        }, 1800);
+      } catch {
+        window.prompt('Copy this text:', currentShareText);
+      }
     });
 
     input.addEventListener('change', calculateJackpot);
