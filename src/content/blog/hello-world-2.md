@@ -9,7 +9,7 @@ wpSlug: "hello-world-2"
 
 <p>Getting started&#8230;</p>
 <ul>
-<li><a href="/wp-login.php">Login</a> as <b>admin</b> and get blogging!</li>
+<li>Login as <b>admin</b> and get blogging!</li>
 <li>Refer to the <a href="http://www.turnkeylinux.org/wordpress">TurnKey WordPress release notes</a></li>
 <li>Refer to the <a href="http://codex.wordpress.org/Getting_Started_with_WordPress">WordPress Getting Started Codex</a></li>
 <li><a href="https://wordpress.org/plugins/">Search WordPress.org for plugins</a> to extend WordPress. Here&#8217;s some examples:
