@@ -16,31 +16,35 @@ const recentPosts = posts.slice(0, 6);
     <div class="container">
       <div class="hero-grid">
         <div class="hero-copy">
-          <div class="hero-kicker">WORKSHOP // LAB — LEARNING IN PUBLIC</div>
-          <h1>Show your workings. Build cool stuff.</h1>
+          <div class="hero-kicker">
+            <span class="hero-kicker-dot" aria-hidden="true"></span>
+            Seán's notebook from the shed
+          </div>
+          <h1>Show your workings. Build useful things.</h1>
           <p>
-            Welcome to the <strong>lickylips</strong> workshop. I'm Seán — tinkering with homelabs,
-            reviving retro gaming hardware, flying RC model aircraft, and building small useful web
-            apps straight from the shed.
+            Notes from tinkering with a home server, reviving cheap retro handhelds, flying RC
+            model aircraft, and building small web apps for Friday night pub bingo. Mistakes left in.
           </p>
           <div class="hero-actions">
-            <a href="/blog/" class="btn btn-primary">Read the Build Logs</a>
-            <a href="/apps/" class="btn btn-secondary">Explore Micro-Apps</a>
-            <a href={SITE.youtube} target="_blank" rel="noopener" class="btn btn-secondary">
-              YouTube @lickylips
+            <a href="/blog/" class="btn btn-primary">Read the build logs</a>
+            <a href="/apps/" class="btn btn-secondary">Browse micro-apps</a>
+            <a href={SITE.youtube} target="_blank" rel="noopener" class="hero-text-link">
+              YouTube @lickylips &rarr;
             </a>
           </div>
         </div>
         <div class="hero-media">
-          <LiteYouTube
-            videoId="CwTxuu0SCeI"
-            title="lickylips Workshop Reel"
-            frame="crt"
-            channel="AV1 // SHED"
-            autoplay
-            loop
-            controls={false}
-          />
+          <div class="hero-media-card">
+            <LiteYouTube
+              videoId="CwTxuu0SCeI"
+              title="lickylips Workshop Reel"
+              frame="crt"
+              channel="SHED REEL"
+              autoplay
+              loop
+              controls={false}
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -49,7 +53,7 @@ const recentPosts = posts.slice(0, 6);
   <section class="section">
     <div class="container">
       <div class="section-header">
-        <h2>Latest from the Shed</h2>
+        <h2>Recent notes</h2>
         <a href="/blog/">All {posts.length} posts &rarr;</a>
       </div>
       <div class="card-grid">
@@ -78,13 +82,13 @@ const recentPosts = posts.slice(0, 6);
   <section class="section">
     <div class="container">
       <div class="section-header">
-        <h2>Workshop Pillars</h2>
+        <h2>What gets built here</h2>
       </div>
-      <div class="card-grid">
+      <div class="card-grid card-grid--four">
         {(Object.keys(PILLARS) as PillarKey[]).map((key) => {
           const p = PILLARS[key];
           return (
-            <div class="card" style={`border-top: 3px solid ${p.color};`}>
+            <div class="card card--pillar">
               <PillarBadge pillar={key} />
               <h3 class="card-title">{p.label}</h3>
               <p class="card-excerpt">{p.description}</p>

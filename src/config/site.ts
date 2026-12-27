@@ -10,37 +10,38 @@ export interface PillarMeta {
 export const PILLARS: Record<PillarKey, PillarMeta> = {
   homelab: {
     label: 'Homelab & Code',
-    shortLabel: 'HOMELAB',
-    color: '#14B8A6',
-    description: 'Proxmox, TrueNAS, Home Assistant, Obsidian & scripts',
+    shortLabel: 'Homelab',
+    color: '#0F766E',
+    description: 'Proxmox, TrueNAS, Home Assistant, Obsidian, and small scripts.',
   },
   retro: {
     label: 'Retro & Builds',
-    shortLabel: 'RETRO & BUILDS',
-    color: '#F59E0B',
-    description: 'RomM, handhelds, arcade cabinet, woodworking & crafts',
+    shortLabel: 'Retro & Builds',
+    color: '#C2610C',
+    description: 'RomM, cheap handhelds, arcade projects, and shed builds.',
   },
   flight: {
     label: 'RC Flight',
-    shortLabel: 'RC FLIGHT',
-    color: '#38BDF8',
-    description: 'Fingal MFC, maiden flights, model aircraft & outdoors',
+    shortLabel: 'RC Flight',
+    color: '#0369A1',
+    description: 'Fingal MFC, maiden flights, model aircraft, and getting outdoors.',
   },
   community: {
     label: 'Community',
-    shortLabel: 'COMMUNITY',
-    color: '#F43F5E',
-    description: 'Navan Dragons softball, dodgeball & Music Bingo',
+    shortLabel: 'Community',
+    color: '#BE123C',
+    description: 'Navan Dragons softball, dodgeball, and Friday night pub bingo tools.',
   },
 };
 
 export const SITE = {
   name: 'lickylips',
-  title: 'lickylips — The Lab Mindset, Built & Shared in Public',
+  title: 'lickylips: Show your workings. Build useful things.',
   description:
-    'A hands-on personal workshop where Seán builds homelab systems, revives retro hardware, flies RC planes, and learns in public.',
+    'Notes from tinkering with a home server, reviving retro handhelds, flying RC planes, and building small web apps straight from the shed.',
   author: "Seán O'Brien",
   url: 'https://lickylips.me',
+  ogImage: '/images/og-social-card-1200x630.png',
   email: 'hello@lickylips.me',
   youtube: 'https://www.youtube.com/@lickylips',
   github: 'https://github.com/lickylips',

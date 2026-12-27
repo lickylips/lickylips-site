@@ -18,7 +18,7 @@ const { Content } = await render(post);
 ---
 
 <BaseLayout
-  title={`${post.data.title} — ${SITE.name}`}
+  title={`${post.data.title} · ${SITE.name}`}
   description={post.data.description || SITE.description}
 >
   <article class="container prose">
@@ -35,7 +35,7 @@ const { Content } = await render(post);
       </div>
       <h1>{post.data.title}</h1>
       {post.data.description && (
-        <p style="color: var(--ll-text-muted); font-size: 1.1rem; margin: 0.5rem 0 0;">
+        <p style="color: var(--ll-text-muted); font-size: 1.08rem; margin: 0.5rem 0 0;">
           {post.data.description}
         </p>
       )}

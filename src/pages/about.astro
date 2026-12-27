@@ -3,33 +3,33 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config/site';
 ---
 
-<BaseLayout title={`About — ${SITE.name}`} description="About Seán O'Brien and the lickylips workshop.">
+<BaseLayout title={`About · ${SITE.name}`} description="About Seán O'Brien and the notes, builds, and small tools behind lickylips.me.">
   <article class="container prose section">
-    <h1>About the Workshop</h1>
+    <h1>About lickylips</h1>
     <p>
-      Welcome to <strong>lickylips</strong> — a hands-on personal workshop where I build homelab
-      systems, revive retro gaming hardware, fly RC model aircraft at Fingal MFC, and
-      <strong>learn in public</strong>.
+      I'm Seán, writing from the shed in North County Dublin. <strong>lickylips</strong> is my
+      personal notebook for home server setups, cheap retro handhelds, flying RC planes at Fingal
+      MFC, and small web tools built for friends and local nights out.
     </p>
     <p>
-      The philosophy here is simple: don't wait for something to be polished or finished before
-      sharing it. Show your workings, include the broken SD cards and windy landings alongside the
-      wins, and hopefully save someone else an afternoon of head-scratching.
+      The idea is simple: learn in public and don't wait for a project to be finished or spotless
+      before sharing it. I keep the broken SD cards, windy landings, and dead ends in alongside the
+      fixes in case they save someone else an afternoon of head-scratching.
     </p>
 
-    <h2>How This Site Is Built</h2>
+    <h2>How this site works</h2>
     <ul>
-      <li><strong>Generator:</strong> Astro (Markdown Content Collections written in Obsidian)</li>
-      <li><strong>Hosting:</strong> Cloudflare Pages (global CDN, zero servers to patch)</li>
-      <li><strong>Comments:</strong> Giscus (powered by GitHub Discussions)</li>
-      <li><strong>Design System:</strong> Warm Retro Workshop (Carbon Slate, Bench Amber &amp; Workshop Teal)</li>
+      <li><strong>Writing:</strong> Drafted in Obsidian and published straight from Markdown with a small Python script.</li>
+      <li><strong>Site &amp; hosting:</strong> Static Astro build deployed automatically to Cloudflare Pages.</li>
+      <li><strong>Comments:</strong> Giscus backed by GitHub Discussions (syncs cleanly with Paper and Evening modes).</li>
+      <li><strong>Look &amp; feel:</strong> Warm linen paper by default, with an Evening dark toggle in the header.</li>
     </ul>
 
     <h2>Elsewhere</h2>
     <ul>
       <li><a href={`mailto:${SITE.email}`}>Email: {SITE.email}</a></li>
-      <li><a href={SITE.youtube} target="_blank" rel="noopener">YouTube — @lickylips</a></li>
-      <li><a href={SITE.github} target="_blank" rel="noopener">GitHub — github.com/lickylips</a></li>
+      <li><a href={SITE.youtube} target="_blank" rel="noopener">YouTube (@lickylips)</a></li>
+      <li><a href={SITE.github} target="_blank" rel="noopener">GitHub (github.com/lickylips)</a></li>
       <li><a href="/rss.xml">RSS Feed</a></li>
     </ul>
   </article>

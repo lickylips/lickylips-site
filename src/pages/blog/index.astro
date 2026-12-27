@@ -9,21 +9,21 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 );
 ---
 
-<BaseLayout title={`Blog — ${SITE.name}`} description="Build logs, homelab notes, and learning in public.">
+<BaseLayout title={`Blog · ${SITE.name}`} description="Build logs, homelab notes, and learning in public.">
   <div class="container section">
     <div class="section-header">
       <h1>Build Logs &amp; Articles</h1>
       <span class="card-meta">{posts.length} published</span>
     </div>
 
-    <div class="tag-list" style="margin-top: 0; margin-bottom: 1.5rem;" id="pillar-filters">
-      <button type="button" class="theme-toggle" data-filter="all" style="border-color: var(--ll-amber);">
+    <div class="filter-bar" id="pillar-filters">
+      <button type="button" class="filter-btn is-active" data-filter="all">
         All ({posts.length})
       </button>
       {(Object.keys(PILLARS) as PillarKey[]).map((key) => {
         const count = posts.filter((p) => p.data.pillar === key).length;
         return (
-          <button type="button" class="theme-toggle" data-filter={key}>
+          <button type="button" class="filter-btn" data-filter={key}>
             {PILLARS[key].shortLabel} ({count})
           </button>
         );
@@ -58,8 +58,8 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const filter = btn.getAttribute('data-filter');
-        buttons.forEach((b) => (b.style.borderColor = ''));
-        btn.style.borderColor = 'var(--ll-amber)';
+        buttons.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
         cards.forEach((card) => {
           const match = filter === 'all' || card.getAttribute('data-pillar') === filter;
           card.style.display = match ? '' : 'none';

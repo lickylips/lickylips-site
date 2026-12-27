@@ -18,7 +18,7 @@ const APPS: AppItem[] = [
     title: 'Bingo Jackpot Calculator',
     description: 'Weekly progressive jackpot increment and call-count tracker for bingo nights.',
     pillar: 'community',
-    kind: 'Interactive JS',
+    kind: 'Interactive web page',
     appUrl: '/jackpot-calculator/',
     postSlug: 'jackpot-calculator-2',
   },
@@ -27,7 +27,7 @@ const APPS: AppItem[] = [
     description:
       'Generate printable 2-up A4 PDF music bingo cards from YouTube Music or M3U playlists.',
     pillar: 'community',
-    kind: 'Self-Hosted App',
+    kind: 'Self-hosted app',
     appUrl: 'https://musicbingo.lickylips.me',
     external: true,
     postSlug: 'music-bingo-generator',
@@ -35,9 +35,9 @@ const APPS: AppItem[] = [
   {
     title: 'Bingo Jar Organizer',
     description:
-      'Mobile-friendly progressive web app for organising and running Bingo Jar nights.',
+      'Mobile-friendly progressive web app for organising and running Friday night Bingo Jar.',
     pillar: 'community',
-    kind: 'Web App / PWA',
+    kind: 'Web app / PWA',
     appUrl: 'https://bingojar.lickylips.me',
     external: true,
     postSlug: 'bingo-jar-organizer',
@@ -45,14 +45,14 @@ const APPS: AppItem[] = [
 ];
 ---
 
-<BaseLayout title={`Apps — ${SITE.name}`} description="Small interactive web apps and utilities built in the workshop.">
+<BaseLayout title={`Apps · ${SITE.name}`} description="Small single-purpose web apps and tools built in the shed.">
   <div class="container section">
     <div class="section-header">
-      <h1>Workshop Micro-Apps</h1>
+      <h1>Small Web Apps</h1>
     </div>
-    <p style="color: var(--ll-text-muted); max-width: 640px; margin-bottom: 2rem;">
-      Handy single-purpose tools built for community nights, clubs, and everyday tinkering — each
-      paired with the build log showing how it was put together.
+    <p style="color: var(--ll-text-muted); max-width: 620px; margin-bottom: 2rem;">
+      Handy single-purpose tools built for community nights, clubs, and everyday tinkering. Each one
+      is paired with the build log showing how it came together.
     </p>
 
     <div class="card-grid">
@@ -72,18 +72,18 @@ const APPS: AppItem[] = [
             </a>
           </h2>
           <p class="card-excerpt" style="flex: 1;">{app.description}</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--ll-border); font-family: var(--ll-font-mono); font-size: 0.82rem;">
+          <div class="app-card-links">
             <a
               href={app.appUrl}
               target={app.external ? '_blank' : undefined}
               rel={app.external ? 'noopener' : undefined}
               style="font-weight: 600;"
             >
-              Open App{app.external ? ' ↗' : ' →'}
+              Open app{app.external ? ' ↗' : ' →'}
             </a>
-            <span style="color: var(--ll-border);">|</span>
+            <span class="app-card-sep">·</span>
             {app.postSlug ? (
-              <a href={`/blog/${app.postSlug}/`}>Read Build Log &rarr;</a>
+              <a href={`/blog/${app.postSlug}/`}>Read build log &rarr;</a>
             ) : (
               <span style="color: var(--ll-text-muted);">Build log coming soon</span>
             )}
